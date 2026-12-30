@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>성향 밸런스 퀘스트</title>
+  <style>
+    :root {
+      --bg: #FFF7EB;
+      --bg-dot: #F4E4CE;
+      --surface: #FFFFFF;
+      --surface-warm: #FFFDF8;
+      --ink: #3B2E46;
+      --ink-soft: #6C5B7B;
+      --border: #3B2E46;
+      --sky: #8FD3F4;
+      --sky-dark: #5EB5E0;
+      --mint: #9CE6C9;
+      --mint-dark: #63C7A3;
+      --peach: #FFB8A2;
+      --peach-dark: #F08D72;
+      --butter: #FFE38A;
+      --butter-dark: #F2C44B;
+      --lav: #D2C2F9;
+      --lav-dark: #A58CE8;
+      --rose: #FF9EB5;
+      --pixel-shadow: 4px 4px 0 #3B2E46;
+      --pixel-shadow-sm: 3px 3px 0 #3B2E46;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(var(--bg-dot) 2px, transparent 2px),
+        radial-gradient(var(--bg-dot) 2px, transparent 2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    h1, h2, .intro-title, .result-type, .section-head, .cta-btn, .loading-title, .cat-tag, .trait-pill, .nav-btn, .all-answers-toggle, .point-label {
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+      letter-spacing: 0.1px;
+    }
+
+    .question-prompt, .choice-text, .desc-stack p, .point-item, .stat-comment, .result-catch {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #screenIntro, #screenIntro .intro-sub, #screenIntro .axis-chip, #screenIntro .intro-note {
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px calc(32px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge-pixel {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--butter);
+      border: 3px solid var(--border);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: 6px 10px;
+      font-size: 11px;
+      font-family: 'Press Start 2P', 'Galmuri11', monospace;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+    }
+
+    .sound-btn {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: 6px 10px;
+      min-height: 36px;
+      min-width: 44px;
+      cursor: pointer;
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+      font-size: 12px;
+      color: var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .sound-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 4px solid var(--border);
+      box-shadow: 6px 6px 0 var(--border);
+      padding: 22px 18px;
+      position: relative;
+      min-width: 0;
+    }
+
+    @media (min-width: 560px) {
+      .panel {
+        padding: 28px 26px;
+      }
+    }
+
+    .panel-corners::before,
+    .panel-corners::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--butter);
+      border: 2px solid var(--border);
+    }
+
+    .panel-corners::before {
+      top: 8px;
+      left: 8px;
+    }
+
+    .panel-corners::after {
+      top: 8px;
+      right: 8px;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Intro Screen */
+    .intro-hero {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .intro-sprite-stage {
+      background: linear-gradient(180deg, #DFF3FF 0%, #FFF3DB 70%, #C7EFC7 70%, #A9DFAC 100%);
+      border: 3px solid var(--border);
+      box-shadow: inset 0 -4px 0 rgba(59, 46, 70, 0.14);
+      padding: 18px 12px 12px;
+      margin: 0 auto 18px;
+      max-width: 340px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro-cloud {
+      position: absolute;
+      top: 10px;
+      width: 44px;
+      height: 14px;
+      background: #FFFFFF;
+      border: 2px solid #8AB6CE;
+      opacity: 0.9;
+    }
+    .intro-cloud.c1 { left: 16px; }
+    .intro-cloud.c2 { right: 20px; top: 24px; width: 34px; height: 11px; }
+
+    .sprite-canvas {
+      display: block;
+      margin: 0 auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      animation: floatBob 2.2s steps(4, end) infinite;
+    }
+
+    .intro-title {
+      font-size: 26px;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 var(--butter);
+    }
+
+    @media (min-width: 560px) {
+      .intro-title {
+        font-size: 32px;
+      }
+    }
+
+    .intro-sub {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0 0 18px;
+      word-break: keep-all;
+    }
+
+    .axis-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .axis-chip {
+      font-size: 12px;
+      padding: 5px 9px;
+      border: 2px solid var(--border);
+      background: var(--surface-warm);
+    }
+
+    .axis-chip.a1 { background: #FFE6DE; }
+    .axis-chip.a2 { background: #E3F6EE; }
+    .axis-chip.a3 { background: #FFF2C9; }
+    .axis-chip.a4 { background: #ECE5FF; }
+    .axis-chip.a5 { background: #DFF3FF; }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+      min-height: 54px;
+      padding: 14px 20px;
+      background: var(--peach);
+      border: 4px solid var(--border);
+      box-shadow: var(--pixel-shadow);
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    }
+
+    .cta-btn:hover {
+      background: #FFC6B4;
+    }
+
+    .cta-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .cta-btn.secondary {
+      background: var(--sky);
+    }
+    .cta-btn.secondary:hover {
+      background: #A9DEF7;
+    }
+
+    .cta-btn.mint {
+      background: var(--mint);
+    }
+    .cta-btn.mint:hover {
+      background: #B5EED7;
+    }
+
+    .intro-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    /* Quiz Screen */
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 2px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stage-num {
+      font-family: 'Press Start 2P', 'Galmuri11', monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+
+    .progress-outer {
+      width: 100%;
+      height: 18px;
+      background: #F4ECE1;
+      border: 3px solid var(--border);
+      padding: 2px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .progress-inner {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--mint) 0px,
+        var(--mint) 12px,
+        var(--mint-dark) 12px,
+        var(--mint-dark) 14px
+      );
+      transition: width 0.25s steps(6, end);
+    }
+
+    .question-box {
+      background: var(--surface-warm);
+      border: 3px solid var(--border);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      height: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .question-title {
+      font-size: 16px;
+      font-family: 'Press Start 2P', 'Galmuri11', monospace;
+      color: var(--ink);
+      margin: 0 0 8px;
+      word-break: keep-all;
+    }
+
+    .question-prompt {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      white-space: pre-line;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .choices {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .choice-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+      min-height: 116px;
+      height: auto;
+      padding: 13px 14px;
+      border: 3px solid var(--border);
+      box-shadow: var(--pixel-shadow);
+      cursor: pointer;
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+      word-break: keep-all;
+      overflow: hidden;
+    }
+
+    .choice-btn.opt-a {
+      background: #FFF1EA;
+    }
+    .choice-btn.opt-a:hover {
+      background: #FFE2D4;
+    }
+
+    .choice-btn.opt-b {
+      background: #E8F6FF;
+    }
+    .choice-btn.opt-b:hover {
+      background: #D4EEFF;
+    }
+
+    .choice-btn.selected {
+      background: var(--butter) !important;
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .choice-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .choice-key {
+      display: inline-block;
+      padding: 3px 8px;
+      border: 2px solid var(--border);
+      font-family: 'Press Start 2P', 'Galmuri11', monospace;
+      font-size: 10px;
+      background: #FFFFFF;
+      margin-bottom: 0;
+    }
+
+    .choice-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .vs-divider {
+      text-align: center;
+      font-family: 'Press Start 2P', 'Galmuri11', monospace;
+      font-size: 12px;
+      color: var(--peach-dark);
+      margin: -2px 0;
+    }
+
+    @media (min-width: 560px) {
+      .vs-divider {
+        display: none;
+      }
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--pixel-shadow-sm);
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .nav-btn:not(:disabled):active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .dot-tracker {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .dot-pip {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--border);
+      background: #EFE7DC;
+    }
+
+    .dot-pip.done { background: var(--mint); }
+    .dot-pip.now { background: var(--butter); transform: scale(1.2); }
+
+    /* Loading Screen */
+    .loading-box {
+      text-align: center;
+      padding: 36px 12px;
+    }
+
+    .loading-title {
+      font-size: 19px;
+      margin: 14px 0 8px;
+    }
+
+    .loading-bar {
+      width: 100%;
+      max-width: 280px;
+      height: 20px;
+      margin: 12px auto 0;
+      border: 3px solid var(--border);
+      background: #F4ECE1;
+      padding: 2px;
+    }
+
+    .loading-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--lav);
+      transition: width 0.2s linear;
+    }
+
+    /* Result Screen */
+    .result-hero {
+      text-align: center;
+      border: 3px solid var(--border);
+      padding: 18px 14px 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-code {
+      display: inline-block;
+      font-family: 'Press Start 2P', 'Galmuri11', monospace;
+      font-size: 10px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      padding: 4px 8px;
+      margin-bottom: 10px;
+    }
+
+    .result-stage {
+      width: 168px;
+      height: 168px;
+      margin: 0 auto 12px;
+      border: 3px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .result-type {
+      font-size: 24px;
+      margin: 0 0 6px;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .result-catch {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      margin: 0 auto 14px;
+      max-width: 280px;
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+
+    .trait-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trait-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    .trait-pill {
+      font-size: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .desc-text {
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0;
+      word-break: keep-all;
+      text-wrap: pretty;
+      color: var(--ink);
+    }
+
+    .desc-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .desc-stack p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      word-break: keep-all;
+      color: var(--ink);
+    }
+
+    .point-item {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .point-label {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      padding: 2px 7px;
+      border: 2px solid var(--border);
+    }
+
+    .point-label.good { background: #E3F6EE; }
+    .point-label.warn { background: #FFF0F3; }
+
+    .section-card {
+      background: var(--surface-warm);
+      border: 3px solid var(--border);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: 14px 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed #CBBFD6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .desc-text {
+      font-size: 14px;
+      line-height: 1.65;
+      margin: 0;
+      word-break: keep-all;
+      color: var(--ink);
+    }
+
+    .stat-row {
+      margin-bottom: 14px;
+    }
+
+    .stat-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .stat-side {
+      font-weight: 700;
+    }
+
+    .stat-side.dim {
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    .stat-bar {
+      display: flex;
+      height: 18px;
+      border: 2px solid var(--border);
+      background: #F4ECE1;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .stat-fill-a {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .stat-fill-b {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .stat-comment {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    .equip-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .equip-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .equip-item {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      padding: 9px 10px;
+      font-size: 12.5px;
+    }
+
+    .equip-label {
+      color: var(--ink-soft);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .equip-val {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 520px) {
+      .result-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .result-actions .cta-btn {
+      max-width: none;
+      font-size: 14px;
+      min-height: 48px;
+      padding: 12px 14px;
+    }
+
+    .copy-feedback {
+      text-align: center;
+      font-size: 12.5px;
+      color: #2E7D5B;
+      min-height: 18px;
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    .share-textarea {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 2px solid var(--border);
+      background: #FFFDF8;
+      font-family: 'Galmuri11', sans-serif;
+      font-size: 12px;
+      color: var(--ink);
+      display: none;
+    }
+
+    .all-answers-toggle {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      min-height: 44px;
+      background: #FFFFFF;
+      border: 2px dashed var(--border);
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .all-answers-list {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .all-answers-list.open {
+      display: block;
+    }
+
+    .ans-item {
+      padding: 7px 8px;
+      border-bottom: 1px dashed #D8CEE0;
+      word-break: keep-all;
+    }
+
+    .ans-item:last-child {
+      border-bottom: none;
+    }
+
+    .ans-tag {
+      font-weight: 700;
+      color: var(--ink);
+      margin-right: 4px;
+    }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="top-bar">
+      <div class="badge-pixel">★ QUEST v1.0</div>
+      <button type="button" class="sound-btn" id="soundToggle" aria-label="효과음 켜기/끄기">🔇 SFX</button>
+    </div>
+
+    <main class="panel panel-corners">
+      <!-- Intro Screen -->
+      <section class="screen active" id="screenIntro">
+        <div class="intro-hero">
+          <div class="intro-sprite-stage">
+            <div class="intro-cloud c1"></div>
+            <div class="intro-cloud c2"></div>
+            <canvas id="introSprite" class="sprite-canvas" width="128" height="128"></canvas>
+          </div>
+          <h1 class="intro-title">성향 밸런스 퀘스트</h1>
+          <p class="intro-sub">
+            15개의 A/B 선택으로<br>
+            <strong>5가지 성향 비중</strong>과<br>
+            <strong>16가지 도트 캐릭터</strong> 타입을 찾아보세요!
+          </p>
+          <div class="axis-chips">
+            <span class="axis-chip a1">🎲 도전 vs 안정</span>
+            <span class="axis-chip a2">🤝 폭 vs 깊이</span>
+            <span class="axis-chip a3">⏳ 현재 vs 미래</span>
+            <span class="axis-chip a4">🧭 독립 vs 조화</span>
+            <span class="axis-chip a5">⚖️ 감정 vs 이성</span>
+          </div>
+          <button type="button" class="cta-btn" id="startBtn">▶ 모험 시작하기</button>
+          <p class="intro-note">약 2분 소요 · 친구에게 공유해서 서로 비교해 보세요!</p>
+        </div>
+      </section>
+
+      <!-- Quiz Screen -->
+      <section class="screen" id="screenQuiz">
+        <div class="quiz-meta">
+          <span class="cat-tag" id="catTag">1. 위험 vs 확실성</span>
+          <span class="stage-num" id="stageNum">STAGE 01/15</span>
+        </div>
+        <div class="progress-outer" aria-label="진행률">
+          <div class="progress-inner" id="progressBar"></div>
+        </div>
+        <div class="question-box">
+          <h2 class="question-title" id="qTitle">Q1</h2>
+          <p class="question-prompt" id="qPrompt">평생 하나만 선택해야 한다면?</p>
+        </div>
+        <div class="choices">
+          <button type="button" class="choice-btn opt-a" id="btnA">
+            <span class="choice-key">A</span>
+            <span class="choice-text" id="textA"></span>
+          </button>
+          <div class="vs-divider">VS</div>
+          <button type="button" class="choice-btn opt-b" id="btnB">
+            <span class="choice-key">B</span>
+            <span class="choice-text" id="textB"></span>
+          </button>
+        </div>
+        <div class="quiz-footer">
+          <button type="button" class="nav-btn" id="prevBtn">◀ 이전</button>
+          <div class="dot-tracker" id="dotTracker"></div>
+          <button type="button" class="nav-btn" id="restartMidBtn">↺ 처음</button>
+        </div>
+      </section>
+
+      <!-- Loading Screen -->
+      <section class="screen" id="screenLoading">
+        <div class="loading-box">
+          <canvas id="loadingSprite" class="sprite-canvas" width="96" height="96"></canvas>
+          <h2 class="loading-title">5가지 성향 비중 계산 중...</h2>
+          <p class="intro-sub" style="margin-bottom:8px;">16가지 캐릭터와 서브 타입을 계산하고 있어요</p>
+          <div class="loading-bar">
+            <div class="loading-fill" id="loadingFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Result Screen -->
+      <section class="screen" id="screenResult">
+        <div class="result-hero" id="resultHero">
+          <div class="result-code" id="resultCode">NO.01 · TYPE</div>
+          <div class="result-stage">
+            <canvas id="resultSprite" class="sprite-canvas" width="144" height="144"></canvas>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:8px;">
+            <h2 class="result-type" id="resultTitle" style="margin:0;">불꽃의 단독 탐험가</h2>
+            <span id="subTypeBadge" style="display:inline-block; font-family:Galmuri11,Pretendard,sans-serif; font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:999px; border:1.5px solid #3B2E46; box-shadow:inset 0 2px 0 rgba(255,255,255,0.72), inset 0 -2px 0 rgba(59,46,70,0.22); color:#3B2E46; vertical-align:middle;"></span>
+          </div>
+          <p class="result-catch" id="resultCatch"></p>
+          <div class="trait-pills" id="traitPills"></div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-head">📜 종합 성향 해석</h3>
+          <div class="desc-stack" id="resultSummary"></div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-head">📊 5가지 성향 비중</h3>
+          <div id="statsContainer"></div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-head">✨ 강점 & 의외의 반전 포인트</h3>
+          <div class="desc-stack" id="resultPoint"></div>
+        </div>
+
+        <div class="section-card" id="liveStatsCard" style="background:#FFFDF5;">
+          <h3 class="section-head">📊 실시간 참여자 통계</h3>
+          <div id="liveStatsBody" style="font-family:Pretendard,-apple-system,sans-serif; font-size:13px; color:#524461; line-height:1.55;">
+            통계를 불러오는 중이에요...
+          </div>
+          <div id="liveStatsBars" style="display:none; margin-top:10px; gap:8px; flex-direction:column;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-family:Galmuri11,Pretendard,sans-serif; font-size:11.5px; color:#3B2E46; margin-bottom:4px;">
+                <span id="liveMainLabel">같은 캐릭터</span>
+                <span id="liveMainPct">0%</span>
+              </div>
+              <div style="height:12px; background:#EFE8FA; border:2px solid #3B2E46; overflow:hidden;">
+                <div id="liveMainFill" style="height:100%; width:0%; background:#9CE3CB; transition:width 0.35s ease;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-family:Galmuri11,Pretendard,sans-serif; font-size:11.5px; color:#3B2E46; margin-bottom:4px;">
+                <span id="liveFullLabel">서브 타입까지 동일</span>
+                <span id="liveFullPct">0%</span>
+              </div>
+              <div style="height:12px; background:#EFE8FA; border:2px solid #3B2E46; overflow:hidden;">
+                <div id="liveFullFill" style="height:100%; width:0%; background:#FFC1D3; transition:width 0.35s ease;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-head">💞 나와의 상성 조합</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" id="compatGrid">
+            <button type="button" id="bestCardBtn" style="display:flex; flex-direction:column; align-items:center; text-align:center; background:#F0FFF8; border:2px solid #3B2E46; box-shadow:3px 3px 0 #3B2E46; padding:12px 8px; cursor:pointer; font-family:Galmuri11,Pretendard,sans-serif; color:#3B2E46; width:100%;">
+              <div style="font-size:11px; font-weight:700; color:#2E7D5B; margin-bottom:8px;">💖 잘 맞는 유형</div>
+              <canvas id="bestSprite" width="84" height="84" style="image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFFFF; border:2px solid #3B2E46; margin-bottom:8px;"></canvas>
+              <div id="bestName" style="font-size:12.5px; font-weight:700; line-height:1.35; word-break:keep-all;"></div>
+              <div style="font-size:14px; color:#2E7D5B; margin-top:4px; line-height:1; text-align:center;">▸</div>
+            </button>
+            <button type="button" id="worstCardBtn" style="display:flex; flex-direction:column; align-items:center; text-align:center; background:#FFF2F5; border:2px solid #3B2E46; box-shadow:3px 3px 0 #3B2E46; padding:12px 8px; cursor:pointer; font-family:Galmuri11,Pretendard,sans-serif; color:#3B2E46; width:100%;">
+              <div style="font-size:11px; font-weight:700; color:#C04868; margin-bottom:8px;">⚡ 안 맞는 유형</div>
+              <canvas id="worstSprite" width="84" height="84" style="image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFFFF; border:2px solid #3B2E46; margin-bottom:8px;"></canvas>
+              <div id="worstName" style="font-size:12.5px; font-weight:700; line-height:1.35; word-break:keep-all;"></div>
+              <div style="font-size:14px; color:#C04868; margin-top:4px; line-height:1; text-align:center;">▸</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="cta-btn mint" id="shareBtn">📤 결과 공유하기</button>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="cta-btn secondary" id="saveBtn" style="font-size:13px; padding:12px 8px;">💾 이미지 저장</button>
+            <button type="button" class="cta-btn secondary" id="copyLinkBtn" style="font-size:13px; padding:12px 8px;">🔗 링크 복사</button>
+          </div>
+          <button type="button" class="cta-btn secondary" id="retryBtn">↺ 다시 테스트하기</button>
+        </div>
+        <div class="copy-feedback" id="copyFeedback" style="line-height:1.65; color:#524461; word-break:keep-all; white-space:pre-line;"></div>
+
+        <button type="button" class="all-answers-toggle" id="dexFromResultBtn" style="margin-top:10px;">📖 다른 16가지 캐릭터 도감 보기</button>
+      </section>
+
+      <!-- Pokedex / 16 Types Preview Screen -->
+      <section class="screen" id="screenDex">
+        <div class="quiz-meta">
+          <span class="cat-tag" style="background:#FFE38A;">📖 16유형 도감</span>
+          <span class="stage-num">ALL 16</span>
+        </div>
+        <p class="intro-sub" style="margin-bottom:14px; text-align:left;">
+          카드를 누르면 그 유형의 <strong>실제 결과 페이지 화면</strong>을 바로 미리 볼 수 있어요!
+        </p>
+        <div id="dexGrid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;"></div>
+        <div style="margin-top:16px; text-align:center;">
+          <button type="button" class="cta-btn secondary" id="dexBackBtn">◀ 처음으로 돌아가기</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-hint">성향 밸런스 퀘스트 · 5축 16유형 (독립/조화 서브타입)</div>
+  </div>
+
+  <script>
+    // 👇 여기에 구글 시트 Apps Script 웹 앱 URL을 붙여넣으세요!
+    const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbwot4VUXOhmzL7SAEtQoIB21obB9Q5oiIsvfE1KPpVGpHWRE2i0a29yoc0fMQHDkNCZ_Q/exec';
+
+    function renderLiveStats(data, archName, subLabel) {
+      const body = document.getElementById('liveStatsBody');
+      const bars = document.getElementById('liveStatsBars');
+      if (!data || !data.ok) {
+        body.textContent = '아직 통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+        bars.style.display = 'none';
+        return;
+      }
+      const total = data.total || 0;
+      if (total === 0) {
+        body.textContent = '아직 기록된 참여자가 없어요. 첫 번째 주인공이 되어 보세요!';
+        bars.style.display = 'none';
+        return;
+      }
+      body.innerHTML = `지금까지 총 <strong style="color:#3B2E46;">${total.toLocaleString()}명</strong>이 테스트에 참여했어요!`;
+      document.getElementById('liveMainLabel').textContent = `${archName} (전체 중)`;
+      document.getElementById('liveMainPct').textContent = `${data.mainPct}% (${data.mainCount}명)`;
+      document.getElementById('liveMainFill').style.width = `${Math.min(100, data.mainPct)}%`;
+      document.getElementById('liveFullLabel').textContent = `${archName} · ${subLabel}`;
+      document.getElementById('liveFullPct').textContent = `${data.fullPct}% (${data.fullCount}명)`;
+      document.getElementById('liveFullFill').style.width = `${Math.min(100, data.fullPct)}%`;
+      bars.style.display = 'flex';
+    }
+
+    async function syncLiveStats(payload, shouldRecord) {
+      const body = document.getElementById('liveStatsBody');
+      const bars = document.getElementById('liveStatsBars');
+      if (!STATS_API_URL || !STATS_API_URL.startsWith('https://')) {
+        body.innerHTML = '집계 연동 전이에요! <code>index.html</code> 상단의 <code>STATS_API_URL</code>에 구글 Apps Script 웹 앱 URL을 넣으면 실시간 %가 표시돼요.';
+        bars.style.display = 'none';
+        return;
+      }
+      body.textContent = '실시간 통계를 불러오는 중이에요...';
+      bars.style.display = 'none';
+      try {
+        let res;
+        if (shouldRecord) {
+          res = await fetch(STATS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          const q = new URLSearchParams({ mainKey: payload.mainKey, fullKey: payload.fullKey });
+          res = await fetch(`${STATS_API_URL}?${q.toString()}`);
+        }
+        const data = await res.json();
+        renderLiveStats(data, payload.typeName, payload.subLabel);
+      } catch (err) {
+        body.textContent = '실시간 통계를 가져오지 못했어요. 네트워크나 웹 앱 권한(모든 사용자)을 확인해 주세요.';
+        bars.style.display = 'none';
+      }
+    }
+    const AXES = [
+      {
+        id: 'risk',
+        name: '도전 vs 안정',
+        badgeBg: '#FFE6DE',
+        colorA: '#FFB8A2',
+        colorB: '#AEE2FF',
+        labelA: '도전',
+        labelB: '안정',
+        shortA: '도전',
+        shortB: '안정',
+        itemA: '🔥 루비 모험검',
+        itemB: '🛡️ 황금 수호방패'
+      },
+      {
+        id: 'rel',
+        name: '넓음 vs 깊음',
+        badgeBg: '#E3F6EE',
+        colorA: '#9CE6C9',
+        colorB: '#C7B8FA',
+        labelA: '넓음',
+        labelB: '깊음',
+        shortA: '넓음',
+        shortB: '깊음',
+        itemA: '🧚 반짝 요정 무리',
+        itemB: '🐱 영혼의 단짝 고양이'
+      },
+      {
+        id: 'time',
+        name: '현재 vs 미래',
+        badgeBg: '#FFF2C9',
+        colorA: '#FFE07A',
+        colorB: '#9ED2FF',
+        labelA: '현재',
+        labelB: '미래',
+        shortA: '현재',
+        shortB: '미래',
+        itemA: '☀️ 황금 낮하늘 배경',
+        itemB: '🌙 별빛 밤하늘 배경'
+      },
+      {
+        id: 'indep',
+        name: '독립 vs 조화',
+        badgeBg: '#ECE5FF',
+        colorA: '#D2C2F9',
+        colorB: '#FFC1D3',
+        labelA: '독립',
+        labelB: '조화',
+        shortA: '독립',
+        shortB: '조화',
+        itemA: '🪶 자유의 깃털 모자',
+        itemB: '🌼 다정한 화관'
+      },
+      {
+        id: 'logic',
+        name: '감정 vs 이성',
+        badgeBg: '#DFF3FF',
+        colorA: '#FFAEC4',
+        colorB: '#8FD3F4',
+        labelA: '감정',
+        labelB: '이성',
+        shortA: '감정',
+        shortB: '이성',
+        itemA: '💗 하트 반짝 오라',
+        itemB: '👓 명석한 도트 안경'
+      }
+    ];
+
+    const QUESTIONS = [
+      // 1. 도전 vs 안정
+      {
+        axis: 'risk',
+        code: '1-1',
+        prompt: '평생의 일과 돈, 하나만 고른다면?',
+        a: '최대 3번 대박 도전 (성공 확률 33%→42%→51%)\n성공 시 월 1억 · 실패 시 빚 1억→3억→5억 (무이자)\n(세 번의 기회 중 원할 시 도전 중단 가능)',
+        b: '정년까지 절대 안 잘리는 직장\n최저시급 + 일일 식대(시급 1시간분)',
+        shortA: '3회 도전 (월 1억 / 빚 1→3→5억)',
+        shortB: '정년 보장 · 최저시급+식대'
+      },
+      {
+        axis: 'risk',
+        code: '1-2',
+        prompt: '내 커리어의 방향을 정해야 한다면?',
+        a: '하고 싶은 일에 10년 올인 (그동안 원래 급여의 80%)\n10년 뒤 50% 확률 성공 시 현재 급여의 3배\n실패 시 현재 급여의 50% 추가 지급',
+        b: '싫지만 할 수 있는 일 (매일 야근 2시간 · 업무 몰빵)\n현재 급여 +30% 꾸준히 보장 (야근 수당 별도)',
+        shortA: '하고 싶은 일 10년 올인 (80%→3배/150%)',
+        shortB: '싫은 일 · 현재+30% (야근 2h)'
+      },
+      {
+        axis: 'risk',
+        code: '1-3',
+        prompt: '갑자기 큰 돈의 기회가 온다면?',
+        a: '만 60세까지 매일 랜덤 지급\n(-20만~+50만 원 사이)',
+        b: '당장 3억 받기\n단, 5년간 입출금 불가·묶임 (최저 이자)',
+        shortA: '만 60세까지 매일 -20~+50만 랜덤',
+        shortB: '당장 3억 (5년간 묶임)'
+      },
+      // 2. 넓음 vs 깊음
+      {
+        axis: 'rel',
+        code: '2-1',
+        prompt: '내 주변 인간관계가 이렇게만 남는다면?',
+        a: '모두와 우호적이고 인맥도 넓지만\n사적인 깊은 친구는 불가 (대외적 관계만 유지)',
+        b: '영혼까지 통하는 단 한 명의 내 편\n나머지 모두와는 은근히 불편하고 껄끄러운 관계',
+        shortA: '우호적·넓은 인맥 · 깊은 친구 불가',
+        shortB: '영혼 단짝 1명 · 나머지 껄끄러운 관계'
+      },
+      {
+        axis: 'rel',
+        code: '2-2',
+        prompt: '평생 곁에 둘 친구를 한 유형만 고른다면?',
+        a: '취향·취미·입맛이 각자 딱 맞는 친구 3명\n(각각 사정 생기면 최대 한 달 일방적 잠수 후 복귀)',
+        b: '취향·취미·입맛이 전부 반대인 단 1명의 친구\n(만날 때마다 100% 싸우지만 평생 내 곁에 남음)',
+        shortA: '분야별 찰떡 친구 3명 (각자 잠수)',
+        shortB: '전부 반대 단 1명 (100% 싸움·평생)'
+      },
+      {
+        axis: 'rel',
+        code: '2-3',
+        prompt: '내 결혼식 풍경, 하나만 고른다면?',
+        a: '하객 200명 북적북적 · 축의금 흑자 3,000만 원\n(단, 1년 뒤 연락하는 사람 0명)',
+        b: '50명 초대했는데 딱 5명만 참석\n평생 찐친으로 남지만 식장 텅 빔 · 식대 적자',
+        shortA: '200명 · 흑자 3,000만 원 (연락 0명)',
+        shortB: '5명 참석 · 평생 찐친 (민망·적자)'
+      },
+      // 3. 현재 vs 미래
+      {
+        axis: 'time',
+        code: '3-1',
+        prompt: '내 삶의 길이와 밀도를 고른다면?',
+        a: '지금부터 딱 7년 동안 · 병원 갈 일 없는 건강\n매월 잔고 2억 충전 (이월·저축 불가)',
+        b: '80살까지 큰 병치레만 없이\n중위소득 100% 급여로 살기',
+        shortA: '7년 무제한 건강·재력',
+        shortB: '80살 · 중위소득 100% 삶'
+      },
+      {
+        axis: 'time',
+        code: '3-2',
+        prompt: '내 근무 패턴을 하나만 고른다면?',
+        a: '지금부터 15년간 주 4일제 근무\n이후 정년까지 주 6일 근무',
+        b: '지금부터 10년간 주 6일 근무\n이후 정년까지 주 4.5일제 근무',
+        shortA: '15년 주 4일제 → 이후 주 6일',
+        shortB: '10년 주 6일제 → 이후 주 4.5일'
+      },
+      {
+        axis: 'time',
+        code: '3-3',
+        prompt: '해외 라이프 혜택, 하나만 고른다면?',
+        a: '30년간 매년 1번 원하는 나라 해외여행\n최대 5일간 항공권·숙박비 공짜',
+        b: '20년 뒤 원하는 나라 영주권\n+ 20평 임대주택 평생 제공',
+        shortA: '30년간 매년 5일 항공·숙박 공짜',
+        shortB: '20년 뒤 영주권 + 20평 임대주택'
+      },
+      // 4. 독립 vs 조화
+      {
+        axis: 'indep',
+        code: '4-1',
+        prompt: '세상 속 내 위치를 고른다면?',
+        a: '하고 싶은 대로 100% 자유롭고 간섭도 없지만\n필요할 때 도움을 청하거나 도와줄 사람이 아무도 없음',
+        b: '필요할 때 적절한 도움은 받을 수 있지만\n평생 남들의 기대에 맞춰 살아야 하는 삶',
+        shortA: '100% 자유 · 도와줄 사람 없음',
+        shortB: '도움받지만 기대에 맞춰 살기'
+      },
+      {
+        axis: 'indep',
+        code: '4-2',
+        prompt: '직장 안에서의 내 위치를 고른다면?',
+        a: '소신대로 일하고 동료 관계도 좋지만\n성과를 제대로 인정받지 못해 진급 누락당하는 만년 과장',
+        b: '주장 없이 남 의견만 따라가지만 일정 승진 보장\n(최대 부장 · 직장 내 투명인간 취급)',
+        shortA: '소신·성과 좋지만 만년 과장',
+        shortB: '무주장 · 최대 부장 (대우 없음)'
+      },
+      {
+        axis: 'indep',
+        code: '4-3',
+        prompt: '중요한 결정에서 내 의견이 소수라면?',
+        a: '모두의 반대를 꺾고 밀어붙여 큰 성과\n(단, 공공의 적이 돼 문제 시 혼자 독박)',
+        b: '다수결 따라 무난하고 잔잔한 성과\n(욕먹을 일 없고 문제 시 공동 책임)',
+        shortA: '반대 뚫고 큰 성과 · 혼자 책임',
+        shortB: '다수결 · 무난한 성과 · 공동 책임'
+      },
+      // 5. 감정 vs 이성
+      {
+        axis: 'logic',
+        code: '5-1',
+        prompt: '내가 참여한 중요한 프로젝트라면?',
+        a: '과정은 행복했지만 실적 0 · 성과급도 0원',
+        b: '지옥 같은 과정 끝 대성공 · 내 공은 30%만 인정\n(나머지 70%는 일머리 없는 아부쟁이 동료가 독식)',
+        shortA: '행복한 과정 · 실적·성과급 0',
+        shortB: '대성공 · 아부쟁이 동료가 70% 독식'
+      },
+      {
+        axis: 'logic',
+        code: '5-2',
+        prompt: '글로벌 빅테크 본사 해외 오퍼 도착! (연봉 3배)\n결혼 3개월 앞둔 예비 배우자가 “가면 파혼하자”고 한다면?',
+        a: '절호의 기회는 아쉽지만\n예비 배우자와 함께하는 삶을 택한다',
+        b: '다시는 오지 않을 기회니\n파혼을 감수하더라도 해외로 떠난다',
+        shortA: '오퍼 포기하고 예정대로 결혼',
+        shortB: '파혼 감수하고 해외 빅테크(연봉 3배)'
+      },
+      {
+        axis: 'logic',
+        code: '5-3',
+        prompt: '정말 힘든 날 나에게 필요한 친구는?',
+        a: '내 편 들며 공감 + 기발한 랜덤 대안 제시\n(실효성 20% 아니면 100% 모 아니면 도)',
+        b: '팩폭으로 내 잘못을 먼저 질타 + 안정적 해결책\n(실효성 80% 보장)',
+        shortA: '공감 + 기발한 대안 (20% or 100%)',
+        shortB: '팩폭 질타 + 안정적 해결 (80% 보장)'
+      }
+    ];
+
+    // 16 Main Archetypes mapped by 4 core axes: [risk, rel, time, logic]
+    // A = 도전, 넓음, 현재, 감정 | B = 안정, 깊음, 미래, 이성
+    // 5th axis (indep) becomes the sub-type: '독립형' (A) / '조화형' (B)
+    const ARCHETYPES_16 = {
+      AAAA: { name: '태양빛 축제 모험가', catch: '지금 이 순간을 뜨겁게 즐기며 판을 키우는 주인공' },
+      AAAB: { name: '번개 같은 기획 승부사', catch: '새 판을 열고 빠른 타이밍과 실행력으로 낚아채는 타입' },
+      AABA: { name: '별빛 길의 자유 여행자', catch: '오늘도 즐겁지만 모두와 오래 갈 미래를 그리는 낭만가' },
+      AABB: { name: '황금 나침반의 전략가', catch: '큰 그림을 그리며 사람과 실리를 동시에 챙기는 현실파' },
+      ABAA: { name: '불꽃의 순정 마법사', catch: '얕은 건 질색! 내 사람과 함께 불태울 세계를 가진 사람' },
+      ABAB: { name: '붉은 방패의 돌파 검객', catch: '믿는 단 하나를 지키며 거침없이 판을 뚫고 나가는 타입' },
+      ABBA: { name: '은하수 등대의 수호자', catch: '오래 변치 않는 마음으로 내 편을 밝히는 깊은 애착파' },
+      ABBB: { name: '달빛 아래 연금술사', catch: '소수와 깊이 신뢰하며 미래의 결정적 한 방을 벼리는 설계자' },
+      BAAA: { name: '햇살 정원의 길고양이', catch: '편안한 일상 속에서 기분과 자유를 만끽하는 힐러' },
+      BAAB: { name: '빛나는 광장의 중재자', catch: '익숙한 무대 위에서 유쾌함과 논리로 갈등을 푸는 능력자' },
+      BABA: { name: '봄바람 마을의 치유사', catch: '누구나 기대고 싶은 포근한 분위기를 오래 지키는 타입' },
+      BABB: { name: '시계탑의 명쾌한 관리자', catch: '흔들리지 않는 시스템으로 모두가 믿고 기대는 기둥' },
+      BBAA: { name: '구름 방석의 감성 철학가', catch: '소소한 안정 속에서 나만의 감정 세계를 깊게 파는 사람' },
+      BBAB: { name: '고요한 숲속 감정사', catch: '조용하지만 눈빛은 날카로운, 실속파 미니멀리스트' },
+      BBBA: { name: '은빛 호수의 정원사', catch: '서두르지 않고 소중한 인연을 오래도록 보듬는 사람' },
+      BBBB: { name: '별빛 탑의 마스터 현자', catch: '충동보다 검증을, 얕음보다 깊이를 택하는 든든한 설계자' }
+    };
+
+    const SUBTYPE_NOTES = {
+      A: {
+        label: '독립형',
+        note: '남의 시선이나 압박보다 내 소신과 자유가 먼저라서, 같은 유형 중에서도 훨씬 주체적이고 단단한 결을 띠어요.'
+      },
+      B: {
+        label: '조화형',
+        note: '주변의 분위기와 상대의 마음을 섬세하게 살피며, 같은 유형 중에서도 훨씬 부드럽고 함께 가려는 결을 띠어요.'
+      }
+    };
+
+    const AXIS_COMMENTS = {
+      risk: {
+        A3: '확실함보다 가능성에 올인하는 강한 모험가형이에요. 틀에 갇히면 금방 답답해하는 편!',
+        A2: '기본은 현실을 보지만, 가슴 뛰는 기회가 오면 과감하게 던질 줄 아는 유연한 도전파예요.',
+        B2: '무턱댄 도박보단 계산이 서는 안전지대를 선호해요. 그래도 아주 답답한 틀엔 선을 긋네요.',
+        B3: '확실한 보상과 리스크 관리를 최우선으로 두는 철벽 안정파예요. 실패 확률부터 먼저 따지는 타입!'
+      },
+      rel: {
+        A3: '누구와도 적을 만들지 않고 둥글게 어울리는 사교형이에요. 무거운 갈등은 되도록 피하려 해요.',
+        A2: '넓은 관계를 편하게 여기면서도, 가끔은 진짜 속얘기를 할 수 있는 사람이 그리워지는 균형파예요.',
+        B2: '피상적인 친분보다 편한 내 사람 몇 명을 더 아껴요. 가끔 좁아 보여도 훨씬 단단한 편!',
+        B3: '영혼까지 통하는 극소수만 곁에 두려는 깊은 애착형이에요. 얕고 넓은 관계에 에너지를 안 써요.'
+      },
+      time: {
+        A3: '“지금 이 순간이 제일 중요!” 밀도 높은 현재와 생생한 경험을 미래보다 우선해요.',
+        A2: '먼 미래를 아예 안 보는 건 아니지만, 당장의 행복과 새 자극이 있어야 움직이는 타입이에요.',
+        B2: '오늘의 재미도 챙기되, 내일 후회할 일을 미리 막는 실리적인 시간 감각을 갖고 있어요.',
+        B3: '기억·경험·리소스까지 장기전으로 관리하는 철저한 미래 설계파예요. 충동 소비·선택이 적어요.'
+      },
+      indep: {
+        A3: '남의 시선이나 평가보다 내 소신과 자유가 절대적인 독립파예요. 억지로 맞추는 걸 못 견뎌요.',
+        A2: '분위기를 완전히 무시하진 않지만, 결국 마지막 결정권은 내가 쥐고 있어야 편한 타입이에요.',
+        B2: '내 기준이 있으면서도 주변과 부딪히지 않게 조율할 줄 아는 영리한 밸런스형이에요.',
+        B3: '공동체의 조화와 상대의 감정을 깊게 배려해요. 나보다 “우리”가 편해야 마음이 놓여요.'
+      },
+      logic: {
+        A3: '결과 수치보다 과정의 온도와 진심을 가장 먼저 보는 순수 공감파예요. 사람 마음을 잘 읽어요.',
+        A2: '따뜻한 편이지만, 아예 비효율적이거나 감정만 앞서는 상황에선 살짝 현실 스위치가 켜져요.',
+        B2: '차갑기만 한 건 아니지만, 위로와 해결이 부딪힐 땐 결국 문제 해결 쪽으로 손이 가요.',
+        B3: '감정적 평화보다 진실·효율·결과를 또렷하게 가르는 냉철한 분석파예요. 판단이 빠르고 선명해요.'
+      }
+    };
+
+    const STRENGTH_NOTES = {
+      riskA: '남들이 망설일 때 먼저 뛰어들어 기회를 잡는 추진력',
+      riskB: '흔들리는 판에서도 손실을 막고 판을 지켜내는 리스크 관리력',
+      relA: '어떤 자리에서도 금방 공기를 부드럽게 만드는 사교 감각',
+      relB: '한 번 믿은 사람과 엄청난 신뢰를 쌓는 깊은 충성심',
+      timeA: '지루한 일상에 생동감과 추진력을 불어넣는 현재 집중력',
+      timeB: '당장보다 내일을 보고 준비해 큰 실수를 피하는 설계 능력',
+      indepA: '주변 유행이나 압박에 쉽게 휩쓸리지 않는 단단한 주체성',
+      indepB: '서로 다른 사람들 사이를 매끄럽게 잇는 조화 감각',
+      logicA: '말로 안 해도 상대의 기분과 공기를 읽어내는 따뜻한 공감력',
+      logicB: '복잡한 문제에서도 감정 빼고 핵심만 짚어내는 명쾌한 해결력'
+    };
+
+    const CAUTION_NOTES = {
+      riskA: '가끔은 “일단 지르고 수습하자”가 커져서 피곤해질 수 있어요.',
+      riskB: '안전만 너무 따지다가 설레는 타이밍을 한 발 늦게 보낼 수 있어요.',
+      relA: '모두에게 좋은 사람으로 남으려다 정작 내 속마음을 털어놓을 곳이 비기 쉬워요.',
+      relB: '한 번 마음이 닫히면 다시 열기까지 꽤 오래 걸릴 수 있어요.',
+      timeA: '“내일 걱정할래!” 하고 미뤘던 숙제가 한꺼번에 몰릴 때가 있어요.',
+      timeB: '머릿속 시뮬레이션이 너무 길어져 지금 눈앞의 작은 기쁨을 놓칠 수 있어요.',
+      indepA: '주변에선 의외로 “너무 벽이 높다”거나 “단호하다”고 오해할 수 있어요.',
+      indepB: '남의 기분 맞추느라 내 진짜 욕구와 피로를 뒤늦게 알아차릴 수 있어요.',
+      logicA: '이미 끝난 관계나 과정에 마음이 오래 남아 정리가 늦어질 수 있어요.',
+      logicB: '맞는 말만 했는데도 상대는 가끔 “차갑다”고 느낄 수 있으니 쿠션어 한 스푼이면 완벽해요.'
+    };
+
+    // State
+    let currentIdx = 0;
+    const answers = new Array(QUESTIONS.length).fill(null); // 'A' | 'B'
+    let soundOn = false;
+    let audioCtx = null;
+    let lastResultText = '';
+    let currentBestKey = 'ABABA';
+    let currentWorstKey = 'BABAB';
+    let lastResultData = null;
+
+    // Sound helper (safely guarded)
+    function playBeep(freq = 520, dur = 0.06, type = 'square') {
+      if (!soundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playFanfare() {
+      if (!soundOn) return;
+      setTimeout(() => playBeep(523, 0.09, 'square'), 0);
+      setTimeout(() => playBeep(659, 0.09, 'square'), 90);
+      setTimeout(() => playBeep(784, 0.11, 'square'), 180);
+      setTimeout(() => playBeep(1046, 0.22, 'square'), 280);
+    }
+
+    // Crisp Pixel Character Drawer (24x24 grid)
+    function drawPixelCharacter(canvas, key = 'ABABA') {
+      const ctx = canvas.getContext('2d');
+      const W = 24;
+      const H = 24;
+      const scale = Math.floor(Math.min(canvas.width, canvas.height) / W);
+      const ox = Math.floor((canvas.width - W * scale) / 2);
+      const oy = Math.floor((canvas.height - H * scale) / 2);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const px = (x, y, color, w = 1, h = 1) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + x * scale, oy + y * scale, w * scale, h * scale);
+      };
+
+      const isRiskA = key[0] === 'A';
+      const isRelA  = key[1] === 'A';
+      const isTimeA = key[2] === 'A';
+      const isIndA  = key[3] === 'A';
+      const isLogA  = key[4] === 'A';
+
+      const outline = '#3B2E46';
+      const skin = '#FFE1C6';
+      const cheek = '#FF9EB5';
+
+      // Background accent (Time: sun/sky vs moon/stars)
+      if (isTimeA) {
+        px(2, 2, '#FFE07A', 3, 3);
+        px(3, 1, '#FFF3B8', 1, 1);
+        px(1, 3, '#FFF3B8', 1, 1);
+        px(5, 3, '#FFF3B8', 1, 1);
+        px(3, 5, '#FFF3B8', 1, 1);
+      } else {
+        px(2, 2, '#D9ECFF', 3, 3);
+        px(3, 2, '#FFFFFF', 2, 2);
+        px(4, 2, 'rgba(180,210,255,0.45)', 1, 2);
+        px(19, 3, '#FFE38A', 1, 1);
+        px(21, 6, '#C7B8FA', 1, 1);
+        px(18, 8, '#FFFFFF', 1, 1);
+      }
+
+      // Ground shadow
+      px(7, 21, 'rgba(59,46,70,0.16)', 10, 2);
+
+      // Hair color & length (Rel x Time -> 4 distinct human looks!)
+      const hair = isRelA
+        ? (isTimeA ? '#E6B458' : '#7A5448')
+        : (isTimeA ? '#B85D6E' : '#5C5080');
+
+      // Outfit color palette & silhouette (Risk x Logic -> 4 distinct outfits!)
+      const bodyMain = isRiskA
+        ? (isLogA ? '#FF8F7D' : '#FFAD70')
+        : (isLogA ? '#9CD7C0' : '#7BC2E8');
+      const bodyShade = isRiskA
+        ? (isLogA ? '#D96459' : '#D9824C')
+        : (isLogA ? '#63AB92' : '#4E92B8');
+
+      // Cape for Risk A (red vs navy), Scarf for Stable+Emo, Vest for Stable+Logic
+      if (isRiskA) {
+        const capeColor = isLogA ? '#F26B6B' : '#4C5D8A';
+        px(6, 13, capeColor, 2, 6);
+        px(5, 16, capeColor, 1, 3);
+        px(6, 13, outline, 1, 1);
+        px(5, 15, outline, 1, 1);
+      }
+
+      // Long back hair for Rel B (깊음)
+      if (!isRelA) {
+        px(6, 9, hair, 1, 4);
+        px(17, 9, hair, 1, 4);
+      }
+
+      // Body / Tunic
+      px(8, 14, outline, 8, 6);
+      px(9, 14, bodyMain, 6, 5);
+      px(9, 17, bodyShade, 6, 2);
+      if (isRiskA) {
+        // Belt for Challengers
+        px(9, 16, '#FFE38A', 6, 1);
+        px(11, 16, '#FFFFFF', 2, 1);
+      } else if (isLogA) {
+        // Cozy cream scarf for Stable + Emotion
+        px(8, 13, '#FFF6E8', 8, 2);
+        px(13, 15, '#FFE07A', 2, 2);
+      } else {
+        // Neat waistcoat vest for Stable + Logic
+        px(9, 14, '#4A3A59', 2, 4);
+        px(13, 14, '#4A3A59', 2, 4);
+        px(11, 15, '#FFE38A', 1, 1);
+        px(11, 17, '#FFE38A', 1, 1);
+      }
+
+      // Feet
+      px(9, 19, outline, 2, 2);
+      px(13, 19, outline, 2, 2);
+      px(9, 20, '#8D6E63', 2, 1);
+      px(13, 20, '#8D6E63', 2, 1);
+
+      // Arms
+      px(7, 14, outline, 2, 4);
+      px(7, 15, bodyMain, 1, 2);
+      px(15, 14, outline, 2, 4);
+      px(16, 15, bodyMain, 1, 2);
+      px(7, 17, skin, 1, 1);
+      px(16, 17, skin, 1, 1);
+
+      // Head outline & base
+      px(7, 6, outline, 10, 8);
+      px(8, 7, skin, 8, 6);
+      // Hair top & side bangs
+      px(7, 5, outline, 10, 2);
+      px(8, 6, hair, 8, 2);
+      px(8, 8, hair, 2, 2);
+      px(14, 8, hair, 2, 2);
+      px(10, 8, hair, 1, 1);
+      px(13, 8, hair, 1, 1);
+      // Spiky side tufts for Rel A (넓음)
+      if (isRelA) {
+        px(6, 7, hair, 1, 2);
+        px(17, 7, hair, 1, 2);
+      }
+
+      // Hat (Indep A = Feather Adventurer Hat, B = Flower Crown)
+      if (isIndA) {
+        px(6, 5, '#4A3A59', 12, 1);
+        px(8, 3, '#7C659C', 8, 2);
+        px(9, 2, '#9B82BF', 6, 1);
+        px(15, 2, '#FFE07A', 2, 3);
+        px(16, 1, '#FFB8A2', 2, 2);
+      } else {
+        // Cozy flower crown
+        px(8, 4, '#63C7A3', 8, 2);
+        px(8, 4, '#FF9EB5', 2, 1);
+        px(11, 3, '#FFE38A', 2, 2);
+        px(14, 4, '#FFFFFF', 2, 1);
+        px(11, 4, '#FF8F7D', 1, 1);
+      }
+
+      // Eyes / Face (Logic A = warm sparkle + heart, B = crisp dot glasses)
+      px(9, 10, outline, 1, 2);
+      px(14, 10, outline, 1, 2);
+      px(9, 10, '#FFFFFF', 1, 1);
+      px(14, 10, '#FFFFFF', 1, 1);
+      px(8, 12, cheek, 1, 1);
+      px(15, 12, cheek, 1, 1);
+      // Mouth (Time A = brighter smile, Time B = calm)
+      px(11, 12, '#A65B6B', 2, 1);
+      if (isTimeA && isLogA) {
+        px(10, 11, '#A65B6B', 1, 1);
+        px(13, 11, '#A65B6B', 1, 1);
+      }
+
+      if (isLogA) {
+        // Floating tiny heart aura
+        px(4, 9, '#FF8DAA', 1, 1);
+        px(6, 9, '#FF8DAA', 1, 1);
+        px(4, 10, '#FF8DAA', 3, 1);
+        px(5, 11, '#FF8DAA', 1, 1);
+      } else {
+        // Pixel glasses (sky tint for Time A, lavender tint for Time B)
+        const lens = isTimeA ? '#8FD3F4' : '#C7B8FA';
+        px(8, 10, '#3B2E46', 3, 1);
+        px(13, 10, '#3B2E46', 3, 1);
+        px(11, 10, '#3B2E46', 2, 1);
+        px(8, 11, lens, 3, 1);
+        px(13, 11, lens, 3, 1);
+        px(9, 11, outline, 1, 1);
+        px(14, 11, outline, 1, 1);
+      }
+
+      // Right-hand Weapon/Prop (Risk x Rel -> 4 distinct props!)
+      if (isRiskA && isRelA) {
+        // Pixel Sword
+        px(18, 11, '#DCEEFF', 1, 5);
+        px(19, 10, '#FFFFFF', 1, 5);
+        px(18, 9, '#8FD3F4', 1, 2);
+        px(17, 15, '#FFE07A', 3, 1);
+        px(18, 16, '#8D6E63', 1, 2);
+      } else if (isRiskA && !isRelA) {
+        // Flame Gem Staff
+        px(18, 12, '#8D6E63', 1, 7);
+        px(17, 10, '#FF8F7D', 3, 2);
+        px(18, 9, '#FFE07A', 1, 2);
+        px(18, 10, '#FFFFFF', 1, 1);
+      } else if (!isRiskA && isRelA) {
+        // Golden Shield
+        px(17, 14, outline, 4, 5);
+        px(18, 15, '#FFE07A', 2, 3);
+        px(18, 15, '#FFFFFF', 1, 1);
+        px(18, 19, outline, 2, 1);
+      } else {
+        // Starlight Lantern / Wand
+        px(18, 12, '#8D6E63', 1, 5);
+        px(17, 15, outline, 3, 4);
+        px(18, 16, '#FFE38A', 1, 2);
+        px(18, 16, '#FFFFFF', 1, 1);
+      }
+
+      // Companion (Rel A = little sparkles/fairies, B = tiny cat buddy)
+      if (isRelA) {
+        px(2, 15, '#FFE38A', 2, 2);
+        px(1, 14, '#FFFFFF', 1, 1);
+        px(4, 17, '#9CE6C9', 2, 2);
+        px(5, 16, '#FFFFFF', 1, 1);
+      } else {
+        // Cute tiny cat sitting on left
+        px(2, 18, outline, 4, 3);
+        px(2, 17, outline, 1, 1);
+        px(5, 17, outline, 1, 1);
+        px(3, 18, '#FFFFFF', 2, 2);
+        px(2, 19, '#F4DCE8', 1, 1);
+        px(5, 19, '#F4DCE8', 1, 1);
+        px(3, 19, outline, 1, 1);
+        px(4, 19, outline, 1, 1);
+        px(1, 19, '#FFFFFF', 1, 2);
+      }
+    }
+
+    // Screen switcher
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render dot tracker
+    function renderDots() {
+      const box = document.getElementById('dotTracker');
+      box.innerHTML = '';
+      QUESTIONS.forEach((_, idx) => {
+        const pip = document.createElement('span');
+        pip.className = 'dot-pip';
+        if (answers[idx] !== null) pip.classList.add('done');
+        if (idx === currentIdx) pip.classList.add('now');
+        box.appendChild(pip);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+      const axis = AXES.find(a => a.id === q.axis);
+
+      const catTag = document.getElementById('catTag');
+      catTag.textContent = axis.name;
+      catTag.style.background = axis.badgeBg;
+
+      document.getElementById('stageNum').textContent =
+        `STAGE ${String(currentIdx + 1).padStart(2, '0')}/15`;
+      document.getElementById('progressBar').style.width =
+        `${((currentIdx) / QUESTIONS.length) * 100}%`;
+
+      document.getElementById('qPrompt').textContent = q.prompt;
+      document.getElementById('qTitle').textContent = `Q${q.code}`;
+      document.getElementById('textA').textContent = q.a;
+      document.getElementById('textB').textContent = q.b;
+
+      const btnA = document.getElementById('btnA');
+      const btnB = document.getElementById('btnB');
+      btnA.classList.toggle('selected', answers[currentIdx] === 'A');
+      btnB.classList.toggle('selected', answers[currentIdx] === 'B');
+
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      renderDots();
+    }
+
+    function choose(opt) {
+      playBeep(opt === 'A' ? 580 : 490, 0.06, 'square');
+      answers[currentIdx] = opt;
+      const btnA = document.getElementById('btnA');
+      const btnB = document.getElementById('btnB');
+      btnA.classList.toggle('selected', opt === 'A');
+      btnB.classList.toggle('selected', opt === 'B');
+
+      setTimeout(() => {
+        if (currentIdx < QUESTIONS.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          startCalculation();
+        }
+      }, 170);
+    }
+
+    function startCalculation() {
+      showScreen('screenLoading');
+      const fill = document.getElementById('loadingFill');
+      fill.style.width = '0%';
+      const loadCanvas = document.getElementById('loadingSprite');
+      const frames = ['AAAAA', 'ABABA', 'BABAB', 'BBBBB'];
+      let step = 0;
+      drawPixelCharacter(loadCanvas, frames[0]);
+
+      const timer = setInterval(() => {
+        step++;
+        fill.style.width = `${Math.min(100, step * 25)}%`;
+        drawPixelCharacter(loadCanvas, frames[step % frames.length]);
+        playBeep(400 + step * 70, 0.04, 'square');
+        if (step >= 4) {
+          clearInterval(timer);
+          setTimeout(() => {
+            showResult(true);
+            playFanfare();
+          }, 180);
+        }
+      }, 180);
+    }
+
+    function showResult(fromRealTest = false) {
+      // Calculate counts per axis
+      const counts = {};
+      AXES.forEach(ax => {
+        counts[ax.id] = { A: 0, B: 0 };
+      });
+      QUESTIONS.forEach((q, idx) => {
+        if (answers[idx] === 'A') counts[q.axis].A++;
+        else counts[q.axis].B++;
+      });
+
+      const key = AXES.map(ax => (counts[ax.id].A >= 2 ? 'A' : 'B')).join('');
+      const mainKey = key[0] + key[1] + key[2] + key[4]; // [risk, rel, time, logic] -> 16 types
+      const subKey = key[3]; // indep -> 'A' (독립형) / 'B' (조화형)
+      const subInfo = SUBTYPE_NOTES[subKey];
+      const typeIndex = parseInt(mainKey.replace(/A/g, '0').replace(/B/g, '1'), 2) + 1;
+      const arch = ARCHETYPES_16[mainKey];
+
+      // Hero background adapts subtly to Time + Risk while keeping it bright & pastel!
+      const hero = document.getElementById('resultHero');
+      hero.style.background = key[2] === 'A'
+        ? 'linear-gradient(180deg, #FFF2CC 0%, #FFE4DB 100%)'
+        : 'linear-gradient(180deg, #DFF1FF 0%, #ECE3FF 100%)';
+
+      document.getElementById('resultCode').textContent =
+        `NO.${String(typeIndex).padStart(2, '0')} / 16`;
+      document.getElementById('resultTitle').textContent = `${arch.name}`;
+      const subBadge = document.getElementById('subTypeBadge');
+      subBadge.textContent = subInfo.label;
+      subBadge.style.background = subKey === 'A' ? '#D2C2F9' : '#FFC1D3';
+      document.getElementById('resultCatch').textContent = `${arch.catch}`;
+
+      drawPixelCharacter(document.getElementById('resultSprite'), key);
+
+      // Pills in balanced 3 + 2 rows
+      const pills = document.getElementById('traitPills');
+      pills.innerHTML = '';
+      const row1 = document.createElement('div');
+      row1.className = 'trait-row';
+      const row2 = document.createElement('div');
+      row2.className = 'trait-row';
+
+      AXES.forEach((ax, i) => {
+        const isA = key[i] === 'A';
+        const cnt = isA ? counts[ax.id].A : counts[ax.id].B;
+        const pct = Math.round((cnt / 3) * 100);
+        const span = document.createElement('span');
+        span.className = 'trait-pill';
+        span.style.background = isA ? ax.colorA : ax.colorB;
+        span.textContent = `${isA ? ax.labelA : ax.labelB} ${pct}%`;
+        if (i < 3) row1.appendChild(span);
+        else row2.appendChild(span);
+      });
+      pills.appendChild(row1);
+      pills.appendChild(row2);
+
+      // Summary split into clean readable paragraphs
+      const summaryBox = document.getElementById('resultSummary');
+      summaryBox.innerHTML = '';
+      const addPara = (text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        summaryBox.appendChild(p);
+      };
+
+      const strongAxes = AXES.filter(ax => counts[ax.id].A === 3 || counts[ax.id].B === 3);
+      addPara(`당신은 ‘${arch.name} (${subInfo.label})’ 유형이에요!`);
+      addPara(subInfo.note);
+
+      if (strongAxes.length > 0) {
+        const listStr = strongAxes.map(ax => {
+          const side = counts[ax.id].A === 3 ? ax.labelA : ax.labelB;
+          return `‘${side}’(100%)`;
+        }).join(', ');
+        addPara(`특히 ${listStr} 쪽은 단 한 번도 흔들리지 않고 3문항을 모두 한쪽으로 고르셨어요.`);
+      } else {
+        addPara(`다섯 축 모두 2:1 비중이라 한쪽 극단에 치우치지 않고, 상황에 따라 유연하게 방향을 트는 편이에요.`);
+      }
+
+      const domRisk = key[0] === 'A' ? '가능성이 크면 위험도 감수하는 편' : '확실한 근거와 안전을 챙기는 편';
+      const domRel = key[1] === 'A' ? '사람들과 두루 잘 어울리는 쪽' : '마음 맞는 극소수에게 깊게 집중하는 쪽';
+      const domLogic = key[4] === 'A' ? '결론만큼이나 과정의 진심과 온도를 중요시하는 성향' : '감정보다 본질·효율·문제를 똑 부러지게 가르는 성향';
+      addPara(`전체 조합을 보면 ${domRisk}이고, 인간관계에서는 ${domRel}이에요.`);
+      addPara(`또 판단할 때는 ${domLogic}이 가장 또렷하게 드러납니다.`);
+
+      // 5-axis meter bars
+      const statsBox = document.getElementById('statsContainer');
+      statsBox.innerHTML = '';
+      AXES.forEach((ax, i) => {
+        const cA = counts[ax.id].A;
+        const cB = counts[ax.id].B;
+        const pA = Math.round((cA / 3) * 100);
+        const pB = 100 - pA;
+        const cKey = (cA === 3 ? 'A3' : cA === 2 ? 'A2' : cB === 2 ? 'B2' : 'B3');
+
+        const row = document.createElement('div');
+        row.className = 'stat-row';
+
+        const labels = document.createElement('div');
+        labels.className = 'stat-labels';
+
+        const left = document.createElement('span');
+        left.className = 'stat-side' + (cA < cB ? ' dim' : '');
+        left.textContent = `${ax.labelA} ${pA}% (${cA})`;
+
+        const right = document.createElement('span');
+        right.className = 'stat-side' + (cB < cA ? ' dim' : '');
+        right.textContent = `(${cB}) ${pB}% ${ax.labelB}`;
+
+        labels.appendChild(left);
+        labels.appendChild(right);
+
+        const bar = document.createElement('div');
+        bar.className = 'stat-bar';
+
+        if (pA > 0) {
+          const fillA = document.createElement('div');
+          fillA.className = 'stat-fill-a';
+          fillA.style.width = `${pA}%`;
+          fillA.style.background = ax.colorA;
+          fillA.textContent = cA >= 2 ? ax.shortA : '';
+          bar.appendChild(fillA);
+        }
+        if (pB > 0) {
+          const fillB = document.createElement('div');
+          fillB.className = 'stat-fill-b';
+          fillB.style.width = `${pB}%`;
+          fillB.style.background = ax.colorB;
+          fillB.textContent = cB >= 2 ? ax.shortB : '';
+          bar.appendChild(fillB);
+        }
+
+        const comment = document.createElement('p');
+        comment.className = 'stat-comment';
+        comment.textContent = AXIS_COMMENTS[ax.id][cKey];
+
+        row.appendChild(labels);
+        row.appendChild(bar);
+        row.appendChild(comment);
+        statsBox.appendChild(row);
+      });
+
+      // Strength & Caution based on strongest axis (or fallback to risk + logic)
+      const strPick = AXES.slice().sort((x, y) => {
+        const mx = Math.max(counts[x.id].A, counts[x.id].B);
+        const my = Math.max(counts[y.id].A, counts[y.id].B);
+        return my - mx;
+      })[0];
+      const strSide = counts[strPick.id].A >= counts[strPick.id].B ? 'A' : 'B';
+      const cauPick = AXES[4];
+      const cauSide = key[4];
+      const cauPick2 = strPick.id === cauPick.id ? AXES[1] : cauPick;
+      const cauSide2 = strPick.id === cauPick.id ? key[1] : cauSide;
+
+      const pointBox = document.getElementById('resultPoint');
+      pointBox.innerHTML = '';
+
+      const goodCard = document.createElement('div');
+      goodCard.className = 'point-item';
+      const goodLbl = document.createElement('div');
+      goodLbl.className = 'point-label good';
+      goodLbl.textContent = '강점';
+      const goodTxt = document.createElement('div');
+      goodTxt.textContent = `‘${STRENGTH_NOTES[strPick.id + strSide]}’이 가장 큰 무기예요.`;
+      goodCard.appendChild(goodLbl);
+      goodCard.appendChild(goodTxt);
+
+      const warnCard = document.createElement('div');
+      warnCard.className = 'point-item';
+      const warnLbl = document.createElement('div');
+      warnLbl.className = 'point-label warn';
+      warnLbl.textContent = '주의할 포인트';
+      const warnTxt = document.createElement('div');
+      warnTxt.textContent = CAUTION_NOTES[cauPick2.id + cauSide2];
+      warnCard.appendChild(warnLbl);
+      warnCard.appendChild(warnTxt);
+
+      pointBox.appendChild(goodCard);
+      pointBox.appendChild(warnCard);
+
+      // Compatibility (16 main types: best flips risk, worst flips all 4 core axes)
+      const flip = ch => (ch === 'A' ? 'B' : 'A');
+      const bestMain = flip(mainKey[0]) + mainKey[1] + mainKey[2] + mainKey[3];
+      const worstMain = mainKey[0] + flip(mainKey[1]) + flip(mainKey[2]) + flip(mainKey[3]);
+      const bestKey = bestMain[0] + bestMain[1] + bestMain[2] + flip(subKey) + bestMain[3];
+      const worstKey = worstMain[0] + worstMain[1] + worstMain[2] + subKey + worstMain[3];
+      const bestArch = ARCHETYPES_16[bestMain];
+      const worstArch = ARCHETYPES_16[worstMain];
+
+      currentBestKey = bestKey;
+      currentWorstKey = worstKey;
+
+      drawPixelCharacter(document.getElementById('bestSprite'), bestKey);
+      document.getElementById('bestName').textContent = bestArch.name;
+
+      drawPixelCharacter(document.getElementById('worstSprite'), worstKey);
+      document.getElementById('worstName').textContent = worstArch.name;
+
+      // Build shareable text for OS share sheet
+      const statLines = AXES.map((ax) => {
+        const cA = counts[ax.id].A;
+        const cB = counts[ax.id].B;
+        const pA = Math.round((cA / 3) * 100);
+        const pB = 100 - pA;
+        const winLabel = cA >= cB ? `${ax.labelA} ${pA}%` : `${ax.labelB} ${pB}%`;
+        return `· ${ax.name}: ${winLabel}`;
+      }).join('\n');
+
+      lastResultText =
+`[성향 밸런스 퀘스트 결과]
+NO.${String(typeIndex).padStart(2, '0')} · ${arch.name} (${subInfo.label})
+"${arch.catch}"
+
+${statLines}
+
+💖 잘 맞는 유형: ${bestArch.name}
+⚡ 안 맞는 유형: ${worstArch.name}`;
+
+      lastResultData = {
+        key,
+        typeIndex,
+        arch,
+        subInfo,
+        counts,
+        bestKey,
+        worstKey,
+        bestArch,
+        worstArch
+      };
+
+      document.getElementById('copyFeedback').textContent = '';
+
+      showScreen('screenResult');
+      syncLiveStats({
+        mainKey,
+        subKey,
+        fullKey: key,
+        typeName: arch.name,
+        subLabel: subInfo.label
+      }, fromRealTest === true);
+    }
+
+    // Bind events
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.getElementById('soundToggle').textContent = soundOn ? '🔊 SFX' : '🔇 SFX';
+      if (soundOn) playBeep(660, 0.06, 'square');
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      currentIdx = 0;
+      answers.fill(null);
+      playBeep(523, 0.07, 'square');
+      showScreen('screenQuiz');
+      renderQuestion();
+    });
+
+    document.getElementById('btnA').addEventListener('click', () => choose('A'));
+    document.getElementById('btnB').addEventListener('click', () => choose('B'));
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        playBeep(420, 0.05, 'square');
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('restartMidBtn').addEventListener('click', () => {
+      playBeep(360, 0.05, 'square');
+      showScreen('screenIntro');
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      currentIdx = 0;
+      answers.fill(null);
+      playBeep(460, 0.06, 'square');
+      showScreen('screenIntro');
+    });
+
+
+
+    function showPreviewResult(key) {
+      // Fill synthetic 2:1 answers matching the archetype key so Yun can inspect the exact result screen
+      AXES.forEach((ax, i) => {
+        const want = key[i];
+        const other = want === 'A' ? 'B' : 'A';
+        const idxs = [];
+        QUESTIONS.forEach((q, idx) => {
+          if (q.axis === ax.id) idxs.push(idx);
+        });
+        answers[idxs[0]] = want;
+        answers[idxs[1]] = want;
+        answers[idxs[2]] = other;
+      });
+      showResult();
+    }
+
+    function renderDex() {
+      const grid = document.getElementById('dexGrid');
+      grid.innerHTML = '';
+      const keys = Object.keys(ARCHETYPES_16);
+      keys.forEach((mKey, idx) => {
+        const arch = ARCHETYPES_16[mKey];
+        const previewKey = mKey[0] + mKey[1] + mKey[2] + (idx % 2 === 0 ? 'A' : 'B') + mKey[3];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText =
+          'display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 8px; background:#FFFDF8; border:3px solid #3B2E46; box-shadow:3px 3px 0 #3B2E46; cursor:pointer; font-family:Galmuri11,Pretendard,sans-serif; color:#3B2E46; text-align:center; width:100%;';
+
+        const c = document.createElement('canvas');
+        c.width = 72;
+        c.height = 72;
+        c.style.cssText = 'image-rendering:pixelated; image-rendering:crisp-edges;';
+        drawPixelCharacter(c, previewKey);
+
+        const code = document.createElement('span');
+        code.style.cssText = 'font-size:10px; font-family:"Press Start 2P",Galmuri11,monospace; color:#6C5B7B;';
+        code.textContent = `NO.${String(idx + 1).padStart(2, '0')}`;
+
+        const name = document.createElement('span');
+        name.style.cssText = 'font-size:12px; font-weight:700; line-height:1.35; word-break:keep-all;';
+        name.textContent = arch.name;
+
+        btn.appendChild(c);
+        btn.appendChild(code);
+        btn.appendChild(name);
+        btn.addEventListener('click', () => {
+          playBeep(620, 0.06, 'square');
+          showPreviewResult(previewKey);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // Secret dev shortcut: tap "★ QUEST v1.0" badge 5 times to open 32-type dex preview
+    let devTaps = 0;
+    let devTimer = null;
+    document.querySelector('.badge-pixel').addEventListener('click', () => {
+      devTaps++;
+      clearTimeout(devTimer);
+      devTimer = setTimeout(() => { devTaps = 0; }, 1400);
+      if (devTaps >= 5) {
+        devTaps = 0;
+        playBeep(784, 0.08, 'square');
+        renderDex();
+        showScreen('screenDex');
+      }
+    });
+
+    document.getElementById('bestCardBtn').addEventListener('click', () => {
+      playBeep(620, 0.06, 'square');
+      showPreviewResult(currentBestKey);
+    });
+
+    document.getElementById('worstCardBtn').addEventListener('click', () => {
+      playBeep(480, 0.06, 'square');
+      showPreviewResult(currentWorstKey);
+    });
+
+    document.getElementById('dexFromResultBtn').addEventListener('click', () => {
+      playBeep(560, 0.06, 'square');
+      renderDex();
+      showScreen('screenDex');
+    });
+
+    document.getElementById('dexBackBtn').addEventListener('click', () => {
+      playBeep(420, 0.05, 'square');
+      showScreen('screenIntro');
+    });
+
+    function generateResultCardPng(data) {
+      const c = document.createElement('canvas');
+      const W = 720;
+      const H = 1040;
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+
+      const font = '"Pretendard", sans-serif';
+
+      // Pastel background
+      ctx.fillStyle = '#FFF7EB';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#F2E2CC';
+      for (let y = 16; y < H; y += 32) {
+        for (let x = 16; x < W; x += 32) {
+          ctx.fillRect(x, y, 4, 4);
+        }
+      }
+
+      // Main card with pixel shadow
+      ctx.fillStyle = '#3B2E46';
+      ctx.fillRect(42, 42, W - 76, H - 76);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(32, 32, W - 76, H - 76);
+      ctx.strokeStyle = '#3B2E46';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(32, 32, W - 76, H - 76);
+
+      // Hero box
+      const grad = ctx.createLinearGradient(0, 60, 0, 420);
+      if (data.key[2] === 'A') {
+        grad.addColorStop(0, '#FFF2CC');
+        grad.addColorStop(1, '#FFE4DB');
+      } else {
+        grad.addColorStop(0, '#DFF1FF');
+        grad.addColorStop(1, '#ECE3FF');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(62, 62, W - 124, 370);
+      ctx.lineWidth = 4;
+      ctx.strokeRect(62, 62, W - 124, 370);
+
+      // Code badge
+      const badgeTxt = `NO.${String(data.typeIndex).padStart(2, '0')} / 16 · ${data.subInfo.label}`;
+      ctx.font = `bold 20px ${font}`;
+      const bw = ctx.measureText(badgeTxt).width + 36;
+      const bx = (W - bw) / 2;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(bx, 86, bw, 40);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bx, 86, bw, 40);
+      ctx.fillStyle = '#3B2E46';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeTxt, W / 2, 113);
+
+      // Sprite frame
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(W / 2 - 86, 142, 172, 172);
+      ctx.strokeRect(W / 2 - 86, 142, 172, 172);
+      const sp = document.createElement('canvas');
+      sp.width = 144;
+      sp.height = 144;
+      drawPixelCharacter(sp, data.key);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sp, W / 2 - 72, 156, 144, 144);
+
+      // Title & catch
+      ctx.fillStyle = '#3B2E46';
+      ctx.font = `bold 34px ${font}`;
+      ctx.fillText(data.arch.name, W / 2, 362);
+      ctx.fillStyle = '#6C5B7B';
+      ctx.font = `20px ${font}`;
+      ctx.fillText(data.arch.catch, W / 2, 398);
+
+      // 5-axis bars
+      let sy = 472;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#3B2E46';
+      ctx.font = `bold 22px ${font}`;
+      ctx.fillText('5가지 성향 비중', 66, sy);
+      sy += 24;
+
+      AXES.forEach((ax) => {
+        const cA = data.counts[ax.id].A;
+        const pA = Math.round((cA / 3) * 100);
+        const pB = 100 - pA;
+        ctx.font = `bold 18px ${font}`;
+        ctx.fillStyle = cA >= 2 ? '#3B2E46' : '#8A7A99';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${ax.labelA} ${pA}%`, 66, sy + 18);
+        ctx.fillStyle = cA < 2 ? '#3B2E46' : '#8A7A99';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${pB}% ${ax.labelB}`, W - 66, sy + 18);
+
+        const barX = 66;
+        const barY = sy + 26;
+        const barW = W - 132;
+        const barH = 22;
+        ctx.fillStyle = '#F4ECE1';
+        ctx.fillRect(barX, barY, barW, barH);
+        const wA = Math.round((barW * pA) / 100);
+        if (wA > 0) {
+          ctx.fillStyle = ax.colorA;
+          ctx.fillRect(barX, barY, wA, barH);
+        }
+        if (barW - wA > 0) {
+          ctx.fillStyle = ax.colorB;
+          ctx.fillRect(barX + wA, barY, barW - wA, barH);
+        }
+        ctx.strokeStyle = '#3B2E46';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(barX, barY, barW, barH);
+        sy += 62;
+      });
+
+      // Compatibility row (side-by-side)
+      const cy = sy + 12;
+      const boxW = (W - 148) / 2;
+      const drawCompat = (x, bg, tagColor, tag, cKey, name) => {
+        ctx.fillStyle = bg;
+        ctx.fillRect(x, cy, boxW, 146);
+        ctx.strokeStyle = '#3B2E46';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, cy, boxW, 146);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tagColor;
+        ctx.font = `bold 17px ${font}`;
+        ctx.fillText(tag, x + boxW / 2, cy + 28);
+
+        const csp = document.createElement('canvas');
+        csp.width = 72;
+        csp.height = 72;
+        drawPixelCharacter(csp, cKey);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x + boxW / 2 - 38, cy + 38, 76, 76);
+        ctx.strokeRect(x + boxW / 2 - 38, cy + 38, 76, 76);
+        ctx.drawImage(csp, x + boxW / 2 - 36, cy + 40, 72, 72);
+
+        ctx.fillStyle = '#3B2E46';
+        ctx.font = `bold 18px ${font}`;
+        ctx.fillText(name, x + boxW / 2, cy + 134);
+      };
+
+      drawCompat(66, '#F0FFF8', '#2E7D5B', '잘 맞는 유형', data.bestKey, data.bestArch.name);
+      drawCompat(66 + boxW + 16, '#FFF2F5', '#C04868', '안 맞는 유형', data.worstKey, data.worstArch.name);
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8A7A99';
+      ctx.font = `16px ${font}`;
+      ctx.fillText('성향 밸런스 퀘스트 · 5축 16유형', W / 2, H - 62);
+
+      return c.toDataURL('image/png');
+    }
+
+    function getSharePayload() {
+      const name = `${lastResultData.arch.name} (${lastResultData.subInfo.label})`;
+      const shareUrl = location.href.startsWith('http')
+        ? location.href.split('?')[0].split('#')[0]
+        : '';
+      const text = `성향 밸런스 퀘스트 결과, 나는 ‘${name}’ 나왔어!\n너도 15문항 해 보고 서로 비교해 보자 😊`;
+      return {
+        title: '성향 밸런스 퀘스트',
+        text,
+        url: shareUrl,
+        name,
+        filename: `balance-quest-${lastResultData.mainKey}-${lastResultData.subKey}.png`,
+      };
+    }
+
+    async function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function downloadResultPng() {
+      const { filename } = getSharePayload();
+      const dataUrl = generateResultCardPng();
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return dataUrl;
+    }
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      const fb = document.getElementById('copyFeedback');
+      playBeep(700, 0.06, 'square');
+      if (!lastResultData) return;
+
+      const info = getSharePayload();
+      if (navigator.share) {
+        try {
+          const shareData = { title: info.title, text: info.text };
+          if (info.url) shareData.url = info.url;
+          await navigator.share(shareData);
+          fb.textContent = '';
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+
+      const fallbackText = info.url ? `${info.text}\n${info.url}` : info.text;
+      const copied = await copyTextFallback(fallbackText);
+      fb.textContent = copied
+        ? '이 브라우저는 공유 창이 지원되지 않아 결과 문구·링크를 복사했어요!\n카드는 옆의 ‘이미지 저장’으로 받아 보세요 😊'
+        : `공유 창을 열 수 없어요. ‘이미지 저장’이나 ‘링크 복사’를 이용해 주세요!`;
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const fb = document.getElementById('copyFeedback');
+      playBeep(660, 0.06, 'square');
+      if (!lastResultData) return;
+      try {
+        downloadResultPng();
+        fb.textContent = '결과 카드 이미지를 저장했어요! 갤러리에서 확인해 보세요 😊';
+      } catch (e) {
+        const { name } = getSharePayload();
+        fb.textContent = `이미지 저장이 안 되면 직접 캡처하거나 ‘${name}’을 알려 주세요 😊`;
+      }
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      const fb = document.getElementById('copyFeedback');
+      playBeep(740, 0.06, 'square');
+      if (!lastResultData) return;
+      const info = getSharePayload();
+      const target = info.url || info.text;
+      const copied = await copyTextFallback(target);
+      fb.textContent = copied
+        ? (info.url ? '테스트 링크를 복사했어요! 카톡에 붙여넣기 하세요 😊' : '아직 배포 전이라 결과 문구를 복사했어요!')
+        : '복사에 실패했어요. 주소창 링크를 직접 복사해 주세요.';
+    });
+
+    // Draw initial intro sprite rotating slightly every 2.2s
+    const introSamples = ['ABABA', 'AAAAA', 'BBBAB', 'AAABB', 'BBBBB'];
+    let introI = 0;
+    const introCanvas = document.getElementById('introSprite');
+    drawPixelCharacter(introCanvas, introSamples[0]);
+    setInterval(() => {
+      if (!document.getElementById('screenIntro').classList.contains('active')) return;
+      introI = (introI + 1) % introSamples.length;
+      drawPixelCharacter(introCanvas, introSamples[introI]);
+    }, 2200);
+  </script>
+</body>
+</html>
