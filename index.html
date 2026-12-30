@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>성향 밸런스 퀘스트</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <style>
     :root {
       --bg: #FFF7EB;
@@ -49,7 +51,7 @@
       overflow-x: hidden;
     }
 
-    h1, h2, .intro-title, .result-type, .section-head, .cta-btn, .loading-title, .cat-tag, .trait-pill, .nav-btn, .all-answers-toggle, .point-label {
+    h1, h2, .intro-title, .result-type, .section-head, .cta-btn, .loading-title, .cat-tag, .trait-pill, .nav-btn, .all-answers-toggle, .point-label, .stage-num, .badge, .footer-hint, .top-badge, .result-code, #subTypeBadge {
       font-family: 'Galmuri11', 'Pretendard', sans-serif;
       letter-spacing: 0.1px;
     }
@@ -1222,19 +1224,19 @@
         axis: 'risk',
         code: '1-1',
         prompt: '평생의 일과 돈, 하나만 고른다면?',
-        a: '최대 3번 대박 도전 (회당 25%)\n성공 시 월 1억 · 실패할 때마다 빚 2억 누적',
+        a: '최대 3번 대박 도전 (확률 25%)\n성공 시 월 1억 · 실패할 때마다 빚 2억 누적',
         b: '최저시급이지만 정년까지 안 잘리는 직장',
-        shortA: '3회 도전 (25% · 실패마다 빚 2억)',
+        shortA: '3회 도전 (확률 25% · 실패마다 빚 2억)',
         shortB: '최저시급 · 정년 보장'
       },
       {
         axis: 'risk',
         code: '1-2',
         prompt: '내 커리어의 방향을 정해야 한다면?',
-        a: '하고 싶은 일에 10년 올인\n50% 확률로 성공 시 현재 급여 3배 · 실패 시 인상 없음',
-        b: '매일 야근 4시간 · 업무 독박\n현재 급여 +25% 인상',
-        shortA: '10년 올인 (50% 3배 / 실패 동결)',
-        shortB: '야근 4h · 업무 독박 (+25%)'
+        a: '하고 싶은 일 선택 (10년간 원래 급여의 70%)\n50% 확률로 성공 시 현재 급여의 3배 · 실패 시 유지',
+        b: '매일 야근 3시간 · 업무 독박\n현재 급여 +25% 인상',
+        shortA: '하고 싶은 일 (70%→50% 3배/유지)',
+        shortB: '야근 3h · 업무 독박 (+25%)'
       },
       {
         axis: 'risk',
@@ -1259,7 +1261,7 @@
         axis: 'rel',
         code: '2-2',
         prompt: '평생 곁에 둘 친구를 한 유형만 고른다면?',
-        a: '각 분야 톱스타급 친구 10명\n단, 내가 부르면 안 오고 그들이 부를 때만 만나는 관계',
+        a: '각 분야 톱스타급 친구 10명\n단, 그들이 부를 때만 만날 수 있는 관계',
         b: '성격·취향·입맛 모두 반대인 친구 1명\n(만날 때마다 100% 싸우지만 평생 내 곁에 남음)',
         shortA: '분야별 탑 10명 (부를 때만 만남)',
         shortB: '성격·취향·입맛 반대 1명 (평생)'
@@ -1268,17 +1270,17 @@
         axis: 'rel',
         code: '2-3',
         prompt: '내 결혼식 풍경, 하나만 고른다면?',
-        a: '하객 200명 · 축의금 흑자 5,000만 원\n(단, 1년 뒤 연락하는 사람 0명)',
-        b: '100명 초대했는데 5명만 참석\n평생 친구로 남지만 식대 적자 3,000만 원',
-        shortA: '200명 · 흑자 5,000만 (연락 0)',
-        shortB: '5명 참석 · 평생 친구 (적자 3,000만)'
+        a: '하객 200명 · 축의금 흑자 3,000만 원\n(단, 1년 뒤 연락하는 사람 0명)',
+        b: '100명 초대했는데 5명만 참석\n평생 친구로 남지만 식대 적자 2,000만 원',
+        shortA: '200명 · 흑자 3,000만 (연락 0)',
+        shortB: '5명 참석 · 평생 친구 (적자 2,000만)'
       },
       // 3. 현재 vs 미래
       {
         axis: 'time',
         code: '3-1',
         prompt: '내 삶의 길이와 밀도를 고른다면?',
-        a: '지금부터 딱 7년 동안 매월 잔고 1억 충전\n(단, 이월·저축 불가)',
+        a: '딱 7년만 살 수 있는 대신 매월 잔고 1억 충전\n(단, 이월·저축 불가 · 7년 뒤 인생 종료)',
         b: '85살까지 큰 병치레만 없이\n중위소득 100% 급여로 살기',
         shortA: '7년 매월 1억 (저축 불가)',
         shortB: '85살 · 중위소득 100%'
@@ -1296,7 +1298,7 @@
         axis: 'time',
         code: '3-3',
         prompt: '해외 라이프 혜택, 하나만 고른다면?',
-        a: '30년간 매년 1번 해외여행 항공권·숙박비 공짜\n(최대 5일)',
+        a: '30년간 매년 1번 해외여행 항공권·숙박비 공짜 (최대 5일)',
         b: '20년 뒤 원하는 나라 영주권\n+ 18평 임대주택 무상 제공',
         shortA: '30년간 매년 해외여행 공짜(5일)',
         shortB: '20년 뒤 영주권 + 18평 임대주택'
@@ -1315,19 +1317,19 @@
         axis: 'indep',
         code: '4-2',
         prompt: '직장 안에서의 내 위치를 고른다면?',
-        a: '성과와 동료 관계 모두 좋지만\n진급 누락당하는 만년 과장',
-        b: '남 의견만 따라가는 허수아비 부장\n(그래도 인사고과·승진 결정권은 쥔 관리자)',
+        a: '성과와 동료 관계 모두 좋지만 진급 누락당하는 만년 과장',
+        b: '남 의견만 따라가는 허수아비 부장\n(직장 내 투명인간 취급 · 정년 보장)',
         shortA: '성과·관계 좋지만 만년 과장',
-        shortB: '허수아비 부장 · 인사고과 결정권'
+        shortB: '허수아비 부장 · 투명인간 · 정년 보장'
       },
       {
         axis: 'indep',
         code: '4-3',
         prompt: '중요한 결정에서 내 의견이 소수라면?',
         a: '다수의 반대를 꺾고 밀어붙여 큰 성과\n(단, 직장 내 시기·질투와 은근한 따돌림)',
-        b: '무난하고 잔잔한 성과\n(단, 연봉 인상 2% · 언제든 오지 발령 가능)',
+        b: '사람들에게 묻어가는 무난하고 잔잔한 성과\n(연봉 인상 2% · 오지 발령 순위권 대상자)',
         shortA: '반대 뚫고 성과 · 시기·따돌림',
-        shortB: '무난한 성과 · 인상 2%·오지 발령'
+        shortB: '묻어가는 성과 · 인상 2%·오지 순위권'
       },
       // 5. 감정 vs 이성
       {
@@ -1342,7 +1344,7 @@
       {
         axis: 'logic',
         code: '5-2',
-        prompt: '글로벌 빅테크 본사 해외 오퍼! (연봉 3배)\n결혼을 앞둔 예비 배우자가 “가면 파혼하자”고 한다면?',
+        prompt: '글로벌 빅테크 본사 해외 오퍼! (연봉 3배)\n예비 배우자가 “가면 파혼하자”고 한다면?',
         a: '절호의 기회는 아쉽지만\n예비 배우자와 함께하는 삶을 택한다',
         b: '다시는 오지 않을 기회니\n파혼을 감수하더라도 해외로 떠난다',
         shortA: '오퍼 포기하고 예정대로 결혼',
@@ -1831,15 +1833,15 @@
 
       drawPixelCharacter(document.getElementById('resultSprite'), key);
 
-      // Hero representative keyword hashtags (#키워드 3개, 도형 없이 깔끔한 텍스트)
+      // Hero representative keyword hashtags (#키워드 3개, 도형 없이 크게 + 도트 폰트)
       const pills = document.getElementById('traitPills');
       pills.innerHTML = '';
       const tagRow = document.createElement('div');
       tagRow.className = 'trait-row';
-      tagRow.style.gap = '10px';
+      tagRow.style.cssText = 'gap: 12px; margin-top: 4px; flex-wrap: wrap;';
       (arch.tags || []).forEach(t => {
         const span = document.createElement('span');
-        span.style.cssText = 'color:#C04868; font-family:Pretendard,-apple-system,sans-serif; font-size:13px; font-weight:700; letter-spacing:-0.2px;';
+        span.style.cssText = 'color:#C04868; font-family:Galmuri11,Pretendard,sans-serif; font-size:15px; font-weight:700; letter-spacing:0.2px;';
         span.textContent = `#${t}`;
         tagRow.appendChild(span);
       });
