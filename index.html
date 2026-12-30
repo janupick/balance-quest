@@ -980,33 +980,6 @@
           <div class="desc-stack" id="resultPoint"></div>
         </div>
 
-        <div class="section-card" id="liveStatsCard" style="background:#FFFDF5;">
-          <h3 class="section-head">📊 실시간 참여자 통계</h3>
-          <div id="liveStatsBody" style="font-family:Pretendard,-apple-system,sans-serif; font-size:13px; color:#524461; line-height:1.55;">
-            통계를 불러오는 중이에요...
-          </div>
-          <div id="liveStatsBars" style="display:none; margin-top:10px; gap:8px; flex-direction:column;">
-            <div>
-              <div style="display:flex; justify-content:space-between; font-family:Galmuri11,Pretendard,sans-serif; font-size:11.5px; color:#3B2E46; margin-bottom:4px;">
-                <span id="liveMainLabel">같은 캐릭터</span>
-                <span id="liveMainPct">0%</span>
-              </div>
-              <div style="height:12px; background:#EFE8FA; border:2px solid #3B2E46; overflow:hidden;">
-                <div id="liveMainFill" style="height:100%; width:0%; background:#9CE3CB; transition:width 0.35s ease;"></div>
-              </div>
-            </div>
-            <div>
-              <div style="display:flex; justify-content:space-between; font-family:Galmuri11,Pretendard,sans-serif; font-size:11.5px; color:#3B2E46; margin-bottom:4px;">
-                <span id="liveFullLabel">서브 타입까지 동일</span>
-                <span id="liveFullPct">0%</span>
-              </div>
-              <div style="height:12px; background:#EFE8FA; border:2px solid #3B2E46; overflow:hidden;">
-                <div id="liveFullFill" style="height:100%; width:0%; background:#FFC1D3; transition:width 0.35s ease;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div class="section-card">
           <h3 class="section-head">💞 나와의 상성 조합</h3>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" id="compatGrid">
@@ -1027,15 +1000,29 @@
 
         <div class="result-actions">
           <button type="button" class="cta-btn mint" id="shareBtn">📤 결과 공유하기</button>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" class="cta-btn secondary" id="saveBtn" style="font-size:13px; padding:12px 8px;">💾 이미지 저장</button>
-            <button type="button" class="cta-btn secondary" id="copyLinkBtn" style="font-size:13px; padding:12px 8px;">🔗 링크 복사</button>
-          </div>
           <button type="button" class="cta-btn secondary" id="retryBtn">↺ 다시 테스트하기</button>
         </div>
         <div class="copy-feedback" id="copyFeedback" style="line-height:1.65; color:#524461; word-break:keep-all; white-space:pre-line;"></div>
 
-        <button type="button" class="all-answers-toggle" id="dexFromResultBtn" style="margin-top:10px;">📖 다른 16가지 캐릭터 도감 보기</button>
+        <button type="button" class="all-answers-toggle" id="rankFromResultBtn" style="margin-top:10px; background:#FFF2F7; border-color:#3B2E46; border-style:solid; color:#3B2E46; font-weight:700;">🏆 실시간 유형 순위 보기</button>
+        <button type="button" class="all-answers-toggle" id="dexFromResultBtn" style="margin-top:8px;">📖 다른 16가지 캐릭터 도감 보기</button>
+      </section>
+
+      <!-- Live Ranking Screen (1~16) -->
+      <section class="screen" id="screenRank">
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="display:inline-block; position:relative; font-family:Galmuri11,Pretendard,sans-serif; font-size:20px; font-weight:700; color:#3B2E46; padding:0 8px;">
+            <span style="position:relative; z-index:1;">실시간 유형 순위</span>
+            <span style="position:absolute; left:0; right:0; bottom:2px; height:9px; background:#FF9EB5; z-index:0;"></span>
+          </div>
+          <div id="rankMeta" style="margin-top:8px; font-family:Pretendard,-apple-system,sans-serif; font-size:12.5px; color:#6C5B7B; font-weight:600;">
+            참여 통계를 불러오는 중이에요...
+          </div>
+        </div>
+        <div id="rankList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="cta-btn secondary" id="rankBackBtn">◀ 결과로 돌아가기</button>
+        </div>
       </section>
 
       <!-- Pokedex / 16 Types Preview Screen -->
@@ -1061,40 +1048,10 @@
     // 👇 여기에 구글 시트 Apps Script 웹 앱 URL을 붙여넣으세요!
     const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbwot4VUXOhmzL7SAEtQoIB21obB9Q5oiIsvfE1KPpVGpHWRE2i0a29yoc0fMQHDkNCZ_Q/exec';
 
-    function renderLiveStats(data, archName, subLabel) {
-      const body = document.getElementById('liveStatsBody');
-      const bars = document.getElementById('liveStatsBars');
-      if (!data || !data.ok) {
-        body.textContent = '아직 통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
-        bars.style.display = 'none';
-        return;
-      }
-      const total = data.total || 0;
-      if (total === 0) {
-        body.textContent = '아직 기록된 참여자가 없어요. 첫 번째 주인공이 되어 보세요!';
-        bars.style.display = 'none';
-        return;
-      }
-      body.innerHTML = `지금까지 총 <strong style="color:#3B2E46;">${total.toLocaleString()}명</strong>이 테스트에 참여했어요!`;
-      document.getElementById('liveMainLabel').textContent = `${archName} (전체 중)`;
-      document.getElementById('liveMainPct').textContent = `${data.mainPct}% (${data.mainCount}명)`;
-      document.getElementById('liveMainFill').style.width = `${Math.min(100, data.mainPct)}%`;
-      document.getElementById('liveFullLabel').textContent = `${archName} · ${subLabel}`;
-      document.getElementById('liveFullPct').textContent = `${data.fullPct}% (${data.fullCount}명)`;
-      document.getElementById('liveFullFill').style.width = `${Math.min(100, data.fullPct)}%`;
-      bars.style.display = 'flex';
-    }
+    let latestStatsData = null;
 
     async function syncLiveStats(payload, shouldRecord) {
-      const body = document.getElementById('liveStatsBody');
-      const bars = document.getElementById('liveStatsBars');
-      if (!STATS_API_URL || !STATS_API_URL.startsWith('https://')) {
-        body.innerHTML = '집계 연동 전이에요! <code>index.html</code> 상단의 <code>STATS_API_URL</code>에 구글 Apps Script 웹 앱 URL을 넣으면 실시간 %가 표시돼요.';
-        bars.style.display = 'none';
-        return;
-      }
-      body.textContent = '실시간 통계를 불러오는 중이에요...';
-      bars.style.display = 'none';
+      if (!STATS_API_URL || !STATS_API_URL.startsWith('https://')) return null;
       try {
         let res;
         if (shouldRecord) {
@@ -1108,11 +1065,86 @@
           res = await fetch(`${STATS_API_URL}?${q.toString()}`);
         }
         const data = await res.json();
-        renderLiveStats(data, payload.typeName, payload.subLabel);
+        if (data && data.ok) latestStatsData = data;
+        return data;
       } catch (err) {
-        body.textContent = '실시간 통계를 가져오지 못했어요. 네트워크나 웹 앱 권한(모든 사용자)을 확인해 주세요.';
-        bars.style.display = 'none';
+        return null;
       }
+    }
+
+    function renderRanking(data) {
+      const meta = document.getElementById('rankMeta');
+      const list = document.getElementById('rankList');
+      list.innerHTML = '';
+
+      if (!data || !data.ok) {
+        meta.textContent = '통계를 아직 불러오지 못했어요. 잠시 후 다시 눌러 주세요!';
+        return;
+      }
+
+      const total = data.total || 0;
+      const byMain = data.byMain || {};
+      meta.textContent = total > 0
+        ? `총 ${total.toLocaleString()}명 참여 · 카드를 누르면 해당 유형을 볼 수 있어요`
+        : '아직 참여자가 없어요. 첫 번째 주인공이 되어 보세요!';
+
+      const entries = Object.keys(ARCHETYPES_16).map((mKey, idx) => {
+        const count = Number(byMain[mKey] || 0);
+        const pct = total > 0 ? Math.round((count / total) * 10000) / 100 : 0;
+        return { mKey, idx, count, pct, arch: ARCHETYPES_16[mKey] };
+      });
+
+      entries.sort((a, b) => (b.count - a.count) || (a.idx - b.idx));
+
+      entries.forEach((item, rankIdx) => {
+        const rank = rankIdx + 1;
+        const isTop3 = rank <= 3 && item.count > 0;
+        const borderCol = rank === 1 && item.count > 0 ? '#E85A8B' : (rank === 2 && item.count > 0 ? '#DF80A4' : (rank === 3 && item.count > 0 ? '#E3B0C5' : '#3B2E46'));
+        const bgCol = rank === 1 && item.count > 0 ? '#FFF7FA' : '#FFFFFF';
+        const previewKey = item.mKey[0] + item.mKey[1] + item.mKey[2] + (lastResultData ? lastResultData.subKey : 'B') + item.mKey[3];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText =
+          `display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:10px; padding:12px 12px; background:${bgCol}; border:2.5px solid ${borderCol}; box-shadow:3px 3px 0 ${borderCol === '#3B2E46' ? '#3B2E46' : '#F3C8D8'}; border-radius:10px; cursor:pointer; text-align:left; width:100%; color:#3B2E46;`;
+
+        const numEl = document.createElement('div');
+        numEl.textContent = String(rank);
+        numEl.style.cssText = `font-family:Galmuri11,Pretendard,sans-serif; font-size:${isTop3 ? '22px' : '18px'}; font-weight:700; text-align:center; color:${rank === 1 && item.count > 0 ? '#E85A8B' : '#3B2E46'};`;
+
+        const infoEl = document.createElement('div');
+        infoEl.style.cssText = 'min-width:0;';
+        const nameEl = document.createElement('div');
+        nameEl.textContent = item.arch.name;
+        nameEl.style.cssText = 'font-family:Galmuri11,Pretendard,sans-serif; font-size:14.5px; font-weight:700; line-height:1.35; word-break:keep-all; color:#3B2E46;';
+        const tagsEl = document.createElement('div');
+        tagsEl.textContent = (item.arch.tags || []).map(t => `#${t}`).join(' ');
+        tagsEl.style.cssText = 'font-family:Pretendard,-apple-system,sans-serif; font-size:11.5px; color:#6C5B7B; margin-top:5px; line-height:1.4; word-break:keep-all;';
+        infoEl.appendChild(nameEl);
+        infoEl.appendChild(tagsEl);
+
+        const rightEl = document.createElement('div');
+        rightEl.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:4px;';
+        const pctEl = document.createElement('div');
+        pctEl.textContent = `${item.pct.toFixed(2)}%`;
+        pctEl.style.cssText = 'font-family:Pretendard,-apple-system,sans-serif; font-size:11.5px; font-weight:700; color:#524461; white-space:nowrap;';
+        const cv = document.createElement('canvas');
+        cv.width = 56;
+        cv.height = 56;
+        cv.style.cssText = 'image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFDF8; border:2px solid #3B2E46;';
+        drawPixelCharacter(cv, previewKey);
+        rightEl.appendChild(pctEl);
+        rightEl.appendChild(cv);
+
+        btn.appendChild(numEl);
+        btn.appendChild(infoEl);
+        btn.appendChild(rightEl);
+        btn.addEventListener('click', () => {
+          playBeep(620, 0.06, 'square');
+          showPreviewResult(previewKey);
+        });
+        list.appendChild(btn);
+      });
     }
     const AXES = [
       {
@@ -1188,27 +1220,27 @@
         axis: 'risk',
         code: '1-1',
         prompt: '평생의 일과 돈, 하나만 고른다면?',
-        a: '최대 3번 대박 도전 (성공 확률 33%→42%→51%)\n성공 시 월 1억 · 실패 시 빚 1억→3억→5억 (무이자)\n(세 번의 기회 중 원할 시 도전 중단 가능)',
-        b: '정년까지 절대 안 잘리는 직장\n최저시급 + 일일 식대(시급 1시간분)',
-        shortA: '3회 도전 (월 1억 / 빚 1→3→5억)',
-        shortB: '정년 보장 · 최저시급+식대'
+        a: '최대 3번 대박 도전 (성공 확률 33%→42%→51%)\n성공 시 월 1억 · 실패 시 빚 3억',
+        b: '최저시급이지만 정년까지 절대 안 잘리는 직장',
+        shortA: '3회 도전 (월 1억 / 빚 3억)',
+        shortB: '최저시급 · 정년 보장'
       },
       {
         axis: 'risk',
         code: '1-2',
         prompt: '내 커리어의 방향을 정해야 한다면?',
-        a: '하고 싶은 일에 10년 올인 (그동안 원래 급여의 80%)\n10년 뒤 50% 확률 성공 시 현재 급여의 3배\n실패 시 현재 급여의 50% 추가 지급',
-        b: '싫지만 할 수 있는 일 (매일 야근 2시간 · 업무 몰빵)\n현재 급여 +30% 꾸준히 보장 (야근 수당 별도)',
-        shortA: '하고 싶은 일 10년 올인 (80%→3배/150%)',
-        shortB: '싫은 일 · 현재+30% (야근 2h)'
+        a: '하고 싶은 일에 10년 올인\n10년 뒤 50% 확률 성공 시 현재 급여 3배 · 실패 시 인상 없음',
+        b: '매일 야근 3시간 · 대체 불가 나 혼자 다 처리\n현재 급여 +20% 인상',
+        shortA: '10년 올인 (성공 3배 / 실패 동결)',
+        shortB: '야근 3h · 독박 업무 (+20%)'
       },
       {
         axis: 'risk',
         code: '1-3',
         prompt: '갑자기 큰 돈의 기회가 온다면?',
-        a: '만 60세까지 매일 랜덤 지급\n(-20만~+50만 원 사이)',
-        b: '당장 3억 받기\n단, 5년간 입출금 불가·묶임 (최저 이자)',
-        shortA: '만 60세까지 매일 -20~+50만 랜덤',
+        a: '앞으로 30년간 매일 랜덤 지급\n(-20만~+50만 원 사이)',
+        b: '당장 3억 받기\n단, 5년간 입출금 불가',
+        shortA: '30년간 매일 -20~+50만 랜덤',
         shortB: '당장 3억 (5년간 묶임)'
       },
       // 2. 넓음 vs 깊음
@@ -1216,64 +1248,64 @@
         axis: 'rel',
         code: '2-1',
         prompt: '내 주변 인간관계가 이렇게만 남는다면?',
-        a: '모두와 우호적이고 인맥도 넓지만\n사적인 깊은 친구는 불가 (대외적 관계만 유지)',
-        b: '영혼까지 통하는 단 한 명의 내 편\n나머지 모두와는 은근히 불편하고 껄끄러운 관계',
-        shortA: '우호적·넓은 인맥 · 깊은 친구 불가',
-        shortB: '영혼 단짝 1명 · 나머지 껄끄러운 관계'
+        a: '모두와 우호적이지만 사적인 친구 불가\n(대외적 관계만 가능)',
+        b: '영혼까지 통하는 한 명의 내 편\n나머지는 불편하고 껄끄러운 관계',
+        shortA: '우호적 · 대외적 관계만',
+        shortB: '영혼 단짝 1명 · 나머지 껄끄러움'
       },
       {
         axis: 'rel',
         code: '2-2',
         prompt: '평생 곁에 둘 친구를 한 유형만 고른다면?',
-        a: '취향·취미·입맛이 각자 딱 맞는 친구 3명\n(각각 사정 생기면 최대 한 달 일방적 잠수 후 복귀)',
-        b: '취향·취미·입맛이 전부 반대인 단 1명의 친구\n(만날 때마다 100% 싸우지만 평생 내 곁에 남음)',
-        shortA: '분야별 찰떡 친구 3명 (각자 잠수)',
-        shortB: '전부 반대 단 1명 (100% 싸움·평생)'
+        a: '각 분야 톱스타급 친구 10명 (모두의 부러움)\n단, 바빠서 만나기 어렵고 허울뿐인 관계',
+        b: '모든 게 반대인 단 1명의 친구\n(만날 때마다 100% 싸우지만 평생 내 곁에 남음)',
+        shortA: '분야별 탑 친구 10명 (허울뿐)',
+        shortB: '전부 반대 단 1명 (평생)'
       },
       {
         axis: 'rel',
         code: '2-3',
         prompt: '내 결혼식 풍경, 하나만 고른다면?',
-        a: '하객 200명 북적북적 · 축의금 흑자 3,000만 원\n(단, 1년 뒤 연락하는 사람 0명)',
-        b: '50명 초대했는데 딱 5명만 참석\n평생 찐친으로 남지만 식장 텅 빔 · 식대 적자',
-        shortA: '200명 · 흑자 3,000만 원 (연락 0명)',
-        shortB: '5명 참석 · 평생 찐친 (민망·적자)'
+        a: '하객 200명 · 축의금 흑자 5,000만 원\n(단, 1년 뒤 연락하는 사람 0명)',
+        b: '100명 초대했는데 5명만 참석\n평생 친구로 남지만 식대 적자 3,000만 원',
+        shortA: '200명 · 흑자 5,000만 (연락 0)',
+        shortB: '5명 참석 · 평생 친구 (적자 3,000만)'
       },
       // 3. 현재 vs 미래
       {
         axis: 'time',
         code: '3-1',
         prompt: '내 삶의 길이와 밀도를 고른다면?',
-        a: '지금부터 딱 7년 동안 · 병원 갈 일 없는 건강\n매월 잔고 2억 충전 (이월·저축 불가)',
-        b: '80살까지 큰 병치레만 없이\n중위소득 100% 급여로 살기',
-        shortA: '7년 무제한 건강·재력',
-        shortB: '80살 · 중위소득 100% 삶'
+        a: '지금부터 딱 7년 동안 매월 잔고 1억 충전\n(단, 이월·저축 불가)',
+        b: '85살까지 큰 병치레만 없이\n중위소득 100% 급여로 살기',
+        shortA: '7년 매월 1억 (저축 불가)',
+        shortB: '85살 · 중위소득 100%'
       },
       {
         axis: 'time',
         code: '3-2',
         prompt: '내 근무 패턴을 하나만 고른다면?',
-        a: '지금부터 15년간 주 4일제 근무\n이후 정년까지 주 6일 근무',
-        b: '지금부터 10년간 주 6일 근무\n이후 정년까지 주 4.5일제 근무',
-        shortA: '15년 주 4일제 → 이후 주 6일',
-        shortB: '10년 주 6일제 → 이후 주 4.5일'
+        a: '15년간 주 4일제 근무\n이후 정년까지 주 6일제 근무',
+        b: '10년간 주 6일제 근무\n이후 정년까지 주 4.5일제 근무',
+        shortA: '15년 주 4일 → 정년 주 6일',
+        shortB: '10년 주 6일 → 정년 주 4.5일'
       },
       {
         axis: 'time',
         code: '3-3',
         prompt: '해외 라이프 혜택, 하나만 고른다면?',
-        a: '30년간 매년 1번 원하는 나라 해외여행\n최대 5일간 항공권·숙박비 공짜',
-        b: '20년 뒤 원하는 나라 영주권\n+ 20평 임대주택 평생 제공',
-        shortA: '30년간 매년 5일 항공·숙박 공짜',
-        shortB: '20년 뒤 영주권 + 20평 임대주택'
+        a: '30년간 매년 1번 해외여행\n항공권·숙박비 공짜 (최대 5일)',
+        b: '20년 뒤 원하는 나라 영주권\n+ 18평 임대주택 무상 제공',
+        shortA: '30년간 매년 해외여행 공짜(5일)',
+        shortB: '20년 뒤 영주권 + 18평 임대주택'
       },
       // 4. 독립 vs 조화
       {
         axis: 'indep',
         code: '4-1',
         prompt: '세상 속 내 위치를 고른다면?',
-        a: '하고 싶은 대로 100% 자유롭고 간섭도 없지만\n필요할 때 도움을 청하거나 도와줄 사람이 아무도 없음',
-        b: '필요할 때 적절한 도움은 받을 수 있지만\n평생 남들의 기대에 맞춰 살아야 하는 삶',
+        a: '100% 자유롭고 간섭도 없지만\n도움을 청하거나 도와줄 사람이 아무도 없음',
+        b: '필요할 때 도움을 받을 수 있지만\n평생 남들의 기대에 맞춰 살아야 하는 삶',
         shortA: '100% 자유 · 도와줄 사람 없음',
         shortB: '도움받지만 기대에 맞춰 살기'
       },
@@ -1281,19 +1313,19 @@
         axis: 'indep',
         code: '4-2',
         prompt: '직장 안에서의 내 위치를 고른다면?',
-        a: '소신대로 일하고 동료 관계도 좋지만\n성과를 제대로 인정받지 못해 진급 누락당하는 만년 과장',
-        b: '주장 없이 남 의견만 따라가지만 일정 승진 보장\n(최대 부장 · 직장 내 투명인간 취급)',
-        shortA: '소신·성과 좋지만 만년 과장',
-        shortB: '무주장 · 최대 부장 (대우 없음)'
+        a: '성과와 동료 관계 모두 좋지만\n인정받지 못해 진급 누락당하는 만년 과장',
+        b: '남 의견만 따라가는 허수아비 부장\n직장 내 투명인간 취급',
+        shortA: '성과·관계 좋지만 만년 과장',
+        shortB: '허수아비 부장 · 투명인간 취급'
       },
       {
         axis: 'indep',
         code: '4-3',
         prompt: '중요한 결정에서 내 의견이 소수라면?',
-        a: '모두의 반대를 꺾고 밀어붙여 큰 성과\n(단, 공공의 적이 돼 문제 시 혼자 독박)',
-        b: '다수결 따라 무난하고 잔잔한 성과\n(욕먹을 일 없고 문제 시 공동 책임)',
-        shortA: '반대 뚫고 큰 성과 · 혼자 책임',
-        shortB: '다수결 · 무난한 성과 · 공동 책임'
+        a: '다수의 반대를 꺾고 밀어붙여 큰 성과\n(단, 직장 내 시기·질투와 은근한 따돌림)',
+        b: '무난하고 잔잔한 성과 (욕먹을 일 없음)\n(단, 연봉 인상 2% · 구조조정 1순위 후보)',
+        shortA: '반대 뚫고 성과 · 시기·따돌림',
+        shortB: '무난한 성과 · 연봉 2%·해고 위험'
       },
       // 5. 감정 vs 이성
       {
@@ -1301,14 +1333,14 @@
         code: '5-1',
         prompt: '내가 참여한 중요한 프로젝트라면?',
         a: '과정은 행복했지만 실적 0 · 성과급도 0원',
-        b: '지옥 같은 과정 끝 대성공 · 내 공은 30%만 인정\n(나머지 70%는 일머리 없는 아부쟁이 동료가 독식)',
+        b: '지옥 같은 과정 끝 대성공 · 내 공은 30%만 인정\n(70%는 일머리 없는 아부쟁이 동료가 독식)',
         shortA: '행복한 과정 · 실적·성과급 0',
-        shortB: '대성공 · 아부쟁이 동료가 70% 독식'
+        shortB: '대성공 · 아부쟁이가 70% 독식'
       },
       {
         axis: 'logic',
         code: '5-2',
-        prompt: '글로벌 빅테크 본사 해외 오퍼 도착! (연봉 3배)\n결혼 3개월 앞둔 예비 배우자가 “가면 파혼하자”고 한다면?',
+        prompt: '글로벌 빅테크 본사 해외 오퍼! (연봉 3배)\n결혼을 앞둔 예비 배우자가 “가면 파혼하자”고 한다면?',
         a: '절호의 기회는 아쉽지만\n예비 배우자와 함께하는 삶을 택한다',
         b: '다시는 오지 않을 기회니\n파혼을 감수하더라도 해외로 떠난다',
         shortA: '오퍼 포기하고 예정대로 결혼',
@@ -1318,10 +1350,10 @@
         axis: 'logic',
         code: '5-3',
         prompt: '정말 힘든 날 나에게 필요한 친구는?',
-        a: '내 편 들며 공감 + 기발한 랜덤 대안 제시\n(실효성 20% 아니면 100% 모 아니면 도)',
-        b: '팩폭으로 내 잘못을 먼저 질타 + 안정적 해결책\n(실효성 80% 보장)',
+        a: '공감 + 기발한 대안 제시\n(실효성 20% 아니면 100% 모 아니면 도)',
+        b: '내 잘못을 먼저 질타 + 안정적 해결책\n(실효성 80% 보장)',
         shortA: '공감 + 기발한 대안 (20% or 100%)',
-        shortB: '팩폭 질타 + 안정적 해결 (80% 보장)'
+        shortB: '잘못 질타 + 안정적 해결 (80% 보장)'
       }
     ];
 
@@ -1329,22 +1361,22 @@
     // A = 도전, 넓음, 현재, 감정 | B = 안정, 깊음, 미래, 이성
     // 5th axis (indep) becomes the sub-type: '독립형' (A) / '조화형' (B)
     const ARCHETYPES_16 = {
-      AAAA: { name: '태양빛 축제 모험가', catch: '지금 이 순간을 뜨겁게 즐기며 판을 키우는 주인공' },
-      AAAB: { name: '번개 같은 기획 승부사', catch: '새 판을 열고 빠른 타이밍과 실행력으로 낚아채는 타입' },
-      AABA: { name: '별빛 길의 자유 여행자', catch: '오늘도 즐겁지만 모두와 오래 갈 미래를 그리는 낭만가' },
-      AABB: { name: '황금 나침반의 전략가', catch: '큰 그림을 그리며 사람과 실리를 동시에 챙기는 현실파' },
-      ABAA: { name: '불꽃의 순정 마법사', catch: '얕은 건 질색! 내 사람과 함께 불태울 세계를 가진 사람' },
-      ABAB: { name: '붉은 방패의 돌파 검객', catch: '믿는 단 하나를 지키며 거침없이 판을 뚫고 나가는 타입' },
-      ABBA: { name: '은하수 등대의 수호자', catch: '오래 변치 않는 마음으로 내 편을 밝히는 깊은 애착파' },
-      ABBB: { name: '달빛 아래 연금술사', catch: '소수와 깊이 신뢰하며 미래의 결정적 한 방을 벼리는 설계자' },
-      BAAA: { name: '햇살 정원의 길고양이', catch: '편안한 일상 속에서 기분과 자유를 만끽하는 힐러' },
-      BAAB: { name: '빛나는 광장의 중재자', catch: '익숙한 무대 위에서 유쾌함과 논리로 갈등을 푸는 능력자' },
-      BABA: { name: '봄바람 마을의 치유사', catch: '누구나 기대고 싶은 포근한 분위기를 오래 지키는 타입' },
-      BABB: { name: '시계탑의 명쾌한 관리자', catch: '흔들리지 않는 시스템으로 모두가 믿고 기대는 기둥' },
-      BBAA: { name: '구름 방석의 감성 철학가', catch: '소소한 안정 속에서 나만의 감정 세계를 깊게 파는 사람' },
-      BBAB: { name: '고요한 숲속 감정사', catch: '조용하지만 눈빛은 날카로운, 실속파 미니멀리스트' },
-      BBBA: { name: '은빛 호수의 정원사', catch: '서두르지 않고 소중한 인연을 오래도록 보듬는 사람' },
-      BBBB: { name: '별빛 탑의 마스터 현자', catch: '충동보다 검증을, 얕음보다 깊이를 택하는 든든한 설계자' }
+      AAAA: { name: '태양빛 축제 모험가', catch: '지금 이 순간을 뜨겁게 즐기며 판을 키우는 주인공', tags: ['인싸직진', '현재올인', '분위기메이커'] },
+      AAAB: { name: '번개 같은 기획 승부사', catch: '새 판을 열고 빠른 타이밍과 실행력으로 낚아채는 타입', tags: ['속전속결', '아이디어뱅크', '현실승부사'] },
+      AABA: { name: '별빛 길의 자유 여행자', catch: '오늘도 즐겁지만 모두와 오래 갈 미래를 그리는 낭만가', tags: ['자유영혼', '낭만미래', '열린마음'] },
+      AABB: { name: '황금 나침반의 전략가', catch: '큰 그림을 그리며 사람과 실리를 동시에 챙기는 현실파', tags: ['큰그림러', '실리추구', '리더기질'] },
+      ABAA: { name: '불꽃의 순정 마법사', catch: '얕은 건 질색! 내 사람과 함께 불태울 세계를 가진 사람', tags: ['직진순정', '소수정예', '감정풀악셀'] },
+      ABAB: { name: '붉은 방패의 돌파 검객', catch: '믿는 단 하나를 지키며 거침없이 판을 뚫고 나가는 타입', tags: ['핵심집중', '불도저실행', '내편수호'] },
+      ABBA: { name: '은하수 등대의 수호자', catch: '오래 변치 않는 마음으로 내 편을 밝히는 깊은 애착파', tags: ['진국스타일', '장기연애파', '따뜻한등대'] },
+      ABBB: { name: '달빛 아래 연금술사', catch: '소수와 깊이 신뢰하며 미래의 결정적 한 방을 벼리는 설계자', tags: ['조용한야심', '완벽설계', '신뢰우선'] },
+      BAAA: { name: '햇살 정원의 길고양이', catch: '편안한 일상 속에서 기분과 자유를 만끽하는 힐러', tags: ['평화주의', '기분중시', '소확행러'] },
+      BAAB: { name: '빛나는 광장의 중재자', catch: '익숙한 무대 위에서 유쾌함과 논리로 갈등을 푸는 능력자', tags: ['밸런스갑', '센스만점', '평온관리'] },
+      BABA: { name: '봄바람 마을의 치유사', catch: '누구나 기대고 싶은 포근한 분위기를 오래 지키는 타입', tags: ['포근힐링', '오래가는인연', '배려만렙'] },
+      BABB: { name: '시계탑의 명쾌한 관리자', catch: '흔들리지 않는 시스템으로 모두가 믿고 기대는 기둥', tags: ['안정기둥', '체계끝판왕', '신뢰100'] },
+      BBAA: { name: '구름 방석의 감성 철학가', catch: '소소한 안정 속에서 나만의 감정 세계를 깊게 파는 사람', tags: ['감성집순이', '깊은생각', '내면충만'] },
+      BBAB: { name: '고요한 숲속 감정사', catch: '조용하지만 눈빛은 날카로운, 실속파 미니멀리스트', tags: ['조용한실속', '눈치만렙', '미니멀파'] },
+      BBBA: { name: '은빛 호수의 정원사', catch: '서두르지 않고 소중한 인연을 오래도록 보듬는 사람', tags: ['잔잔한진심', '애착장인', '꾸준함갑'] },
+      BBBB: { name: '별빛 탑의 마스터 현자', catch: '충동보다 검증을, 얕음보다 깊이를 택하는 든든한 설계자', tags: ['철벽검증', '깊은통찰', '멘탈강철'] }
     };
 
     const SUBTYPE_NOTES = {
@@ -1797,27 +1829,20 @@
 
       drawPixelCharacter(document.getElementById('resultSprite'), key);
 
-      // Pills in balanced 3 + 2 rows
+      // Hero representative keyword hashtags (#키워드 3개)
       const pills = document.getElementById('traitPills');
       pills.innerHTML = '';
-      const row1 = document.createElement('div');
-      row1.className = 'trait-row';
-      const row2 = document.createElement('div');
-      row2.className = 'trait-row';
-
-      AXES.forEach((ax, i) => {
-        const isA = key[i] === 'A';
-        const cnt = isA ? counts[ax.id].A : counts[ax.id].B;
-        const pct = Math.round((cnt / 3) * 100);
+      const tagRow = document.createElement('div');
+      tagRow.className = 'trait-row';
+      tagRow.style.gap = '7px';
+      (arch.tags || []).forEach(t => {
         const span = document.createElement('span');
         span.className = 'trait-pill';
-        span.style.background = isA ? ax.colorA : ax.colorB;
-        span.textContent = `${isA ? ax.labelA : ax.labelB} ${pct}%`;
-        if (i < 3) row1.appendChild(span);
-        else row2.appendChild(span);
+        span.style.cssText = 'background:#FFFFFF; border:2px solid #3B2E46; border-radius:999px; color:#C04868; font-family:Pretendard,-apple-system,sans-serif; font-size:12.5px; font-weight:700; padding:4px 11px;';
+        span.textContent = `#${t}`;
+        tagRow.appendChild(span);
       });
-      pills.appendChild(row1);
-      pills.appendChild(row2);
+      pills.appendChild(tagRow);
 
       // Summary split into clean readable paragraphs
       const summaryBox = document.getElementById('resultSummary');
@@ -1828,25 +1853,14 @@
         summaryBox.appendChild(p);
       };
 
-      const strongAxes = AXES.filter(ax => counts[ax.id].A === 3 || counts[ax.id].B === 3);
-      addPara(`당신은 ‘${arch.name} (${subInfo.label})’ 유형이에요!`);
-      addPara(subInfo.note);
-
-      if (strongAxes.length > 0) {
-        const listStr = strongAxes.map(ax => {
-          const side = counts[ax.id].A === 3 ? ax.labelA : ax.labelB;
-          return `‘${side}’(100%)`;
-        }).join(', ');
-        addPara(`특히 ${listStr} 쪽은 단 한 번도 흔들리지 않고 3문항을 모두 한쪽으로 고르셨어요.`);
-      } else {
-        addPara(`다섯 축 모두 2:1 비중이라 한쪽 극단에 치우치지 않고, 상황에 따라 유연하게 방향을 트는 편이에요.`);
-      }
-
       const domRisk = key[0] === 'A' ? '가능성이 크면 위험도 감수하는 편' : '확실한 근거와 안전을 챙기는 편';
-      const domRel = key[1] === 'A' ? '사람들과 두루 잘 어울리는 쪽' : '마음 맞는 극소수에게 깊게 집중하는 쪽';
+      const domRel = key[1] === 'A' ? '두루 넓게 어울리는 쪽' : '마음 맞는 소수에게 깊게 집중하는 쪽';
+      const domTime = key[2] === 'A' ? '지금의 만족을 중시하며' : '다가올 미래를 먼저 그리며';
       const domLogic = key[4] === 'A' ? '결론만큼이나 과정의 진심과 온도를 중요시하는 성향' : '감정보다 본질·효율·문제를 똑 부러지게 가르는 성향';
-      addPara(`전체 조합을 보면 ${domRisk}이고, 인간관계에서는 ${domRel}이에요.`);
-      addPara(`또 판단할 때는 ${domLogic}이 가장 또렷하게 드러납니다.`);
+
+      addPara(subInfo.note);
+      addPara(`전체적으로는 ${domTime} ${domRisk}이고, 관계에서는 ${domRel}으로 흐릅니다.`);
+      addPara(`무엇보다 결정할 때 ${domLogic}이 가장 뚜렷하게 드러나요.`);
 
       // 5-axis meter bars
       const statsBox = document.getElementById('statsContainer');
@@ -2123,6 +2137,27 @@ ${statLines}
       showPreviewResult(currentWorstKey);
     });
 
+    document.getElementById('rankFromResultBtn').addEventListener('click', async () => {
+      playBeep(620, 0.06, 'square');
+      showScreen('screenRank');
+      document.getElementById('rankMeta').textContent = '통계를 불러오는 중이에요...';
+      document.getElementById('rankList').innerHTML = '';
+      if (latestStatsData && latestStatsData.ok) {
+        renderRanking(latestStatsData);
+      }
+      const fresh = await syncLiveStats(
+        lastResultData ? { mainKey: lastResultData.mainKey, fullKey: lastResultData.mainKey + lastResultData.subKey, typeName: lastResultData.arch.name, subLabel: lastResultData.subInfo.label } : { mainKey: 'AAAA', fullKey: 'AAAAA' },
+        false
+      );
+      if (fresh && fresh.ok) renderRanking(fresh);
+      else if (!latestStatsData) renderRanking(null);
+    });
+
+    document.getElementById('rankBackBtn').addEventListener('click', () => {
+      playBeep(420, 0.05, 'square');
+      showScreen(lastResultData ? 'screenResult' : 'screenIntro');
+    });
+
     document.getElementById('dexFromResultBtn').addEventListener('click', () => {
       playBeep(560, 0.06, 'square');
       renderDex();
@@ -2361,33 +2396,8 @@ ${statLines}
       const fallbackText = info.url ? `${info.text}\n${info.url}` : info.text;
       const copied = await copyTextFallback(fallbackText);
       fb.textContent = copied
-        ? '이 브라우저는 공유 창이 지원되지 않아 결과 문구·링크를 복사했어요!\n카드는 옆의 ‘이미지 저장’으로 받아 보세요 😊'
-        : `공유 창을 열 수 없어요. ‘이미지 저장’이나 ‘링크 복사’를 이용해 주세요!`;
-    });
-
-    document.getElementById('saveBtn').addEventListener('click', () => {
-      const fb = document.getElementById('copyFeedback');
-      playBeep(660, 0.06, 'square');
-      if (!lastResultData) return;
-      try {
-        downloadResultPng();
-        fb.textContent = '결과 카드 이미지를 저장했어요! 갤러리에서 확인해 보세요 😊';
-      } catch (e) {
-        const { name } = getSharePayload();
-        fb.textContent = `이미지 저장이 안 되면 직접 캡처하거나 ‘${name}’을 알려 주세요 😊`;
-      }
-    });
-
-    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
-      const fb = document.getElementById('copyFeedback');
-      playBeep(740, 0.06, 'square');
-      if (!lastResultData) return;
-      const info = getSharePayload();
-      const target = info.url || info.text;
-      const copied = await copyTextFallback(target);
-      fb.textContent = copied
-        ? (info.url ? '테스트 링크를 복사했어요! 카톡에 붙여넣기 하세요 😊' : '아직 배포 전이라 결과 문구를 복사했어요!')
-        : '복사에 실패했어요. 주소창 링크를 직접 복사해 주세요.';
+        ? '이 브라우저는 공유 창이 지원되지 않아 결과 문구·링크를 복사했어요!'
+        : `공유 창을 열 수 없어요. 주소창 링크를 직접 복사해 주세요.`;
     });
 
     // Draw initial intro sprite rotating slightly every 2.2s
