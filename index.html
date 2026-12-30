@@ -789,6 +789,7 @@
       grid-template-columns: 1fr;
       gap: 10px;
       margin-top: 16px;
+      width: 100%;
     }
 
     @media (min-width: 520px) {
@@ -798,10 +799,13 @@
     }
 
     .result-actions .cta-btn {
+      width: 100%;
       max-width: none;
       font-size: 14px;
-      min-height: 48px;
-      padding: 12px 14px;
+      height: 50px;
+      min-height: 50px;
+      padding: 0 14px;
+      box-sizing: border-box;
     }
 
     .copy-feedback {
@@ -987,13 +991,11 @@
               <div style="font-size:11px; font-weight:700; color:#2E7D5B; margin-bottom:8px;">💖 잘 맞는 유형</div>
               <canvas id="bestSprite" width="84" height="84" style="image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFFFF; border:2px solid #3B2E46; margin-bottom:8px;"></canvas>
               <div id="bestName" style="font-size:12.5px; font-weight:700; line-height:1.35; word-break:keep-all;"></div>
-              <div style="font-size:14px; color:#2E7D5B; margin-top:4px; line-height:1; text-align:center;">▸</div>
             </button>
             <button type="button" id="worstCardBtn" style="display:flex; flex-direction:column; align-items:center; text-align:center; background:#FFF2F5; border:2px solid #3B2E46; box-shadow:3px 3px 0 #3B2E46; padding:12px 8px; cursor:pointer; font-family:Galmuri11,Pretendard,sans-serif; color:#3B2E46; width:100%;">
               <div style="font-size:11px; font-weight:700; color:#C04868; margin-bottom:8px;">⚡ 안 맞는 유형</div>
               <canvas id="worstSprite" width="84" height="84" style="image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFFFF; border:2px solid #3B2E46; margin-bottom:8px;"></canvas>
               <div id="worstName" style="font-size:12.5px; font-weight:700; line-height:1.35; word-break:keep-all;"></div>
-              <div style="font-size:14px; color:#C04868; margin-top:4px; line-height:1; text-align:center;">▸</div>
             </button>
           </div>
         </div>
@@ -1021,7 +1023,7 @@
         </div>
         <div id="rankList" style="display:flex; flex-direction:column; gap:10px;"></div>
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
-          <button type="button" class="cta-btn secondary" id="rankBackBtn">◀ 결과로 돌아가기</button>
+          <button type="button" class="cta-btn secondary" id="rankBackBtn" style="width:100%; max-width:none;">◀ 결과로 돌아가기</button>
         </div>
       </section>
 
@@ -1036,7 +1038,7 @@
         </p>
         <div id="dexGrid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;"></div>
         <div style="margin-top:16px; text-align:center;">
-          <button type="button" class="cta-btn secondary" id="dexBackBtn">◀ 처음으로 돌아가기</button>
+          <button type="button" class="cta-btn secondary" id="dexBackBtn" style="width:100%; max-width:none;">◀ 결과로 돌아가기</button>
         </div>
       </section>
     </main>
@@ -1085,7 +1087,7 @@
       const total = data.total || 0;
       const byMain = data.byMain || {};
       meta.textContent = total > 0
-        ? `총 ${total.toLocaleString()}명 참여 · 카드를 누르면 해당 유형을 볼 수 있어요`
+        ? '카드를 누르면 해당 유형을 볼 수 있어요'
         : '아직 참여자가 없어요. 첫 번째 주인공이 되어 보세요!';
 
       const entries = Object.keys(ARCHETYPES_16).map((mKey, idx) => {
@@ -1220,28 +1222,28 @@
         axis: 'risk',
         code: '1-1',
         prompt: '평생의 일과 돈, 하나만 고른다면?',
-        a: '최대 3번 대박 도전 (성공 확률 33%→42%→51%)\n성공 시 월 1억 · 실패 시 빚 3억',
-        b: '최저시급이지만 정년까지 절대 안 잘리는 직장',
-        shortA: '3회 도전 (월 1억 / 빚 3억)',
+        a: '최대 3번 대박 도전 (회당 25%)\n성공 시 월 1억 · 실패할 때마다 빚 2억 누적',
+        b: '최저시급이지만 정년까지 안 잘리는 직장',
+        shortA: '3회 도전 (25% · 실패마다 빚 2억)',
         shortB: '최저시급 · 정년 보장'
       },
       {
         axis: 'risk',
         code: '1-2',
         prompt: '내 커리어의 방향을 정해야 한다면?',
-        a: '하고 싶은 일에 10년 올인\n10년 뒤 50% 확률 성공 시 현재 급여 3배 · 실패 시 인상 없음',
-        b: '매일 야근 3시간 · 대체 불가 나 혼자 다 처리\n현재 급여 +20% 인상',
-        shortA: '10년 올인 (성공 3배 / 실패 동결)',
-        shortB: '야근 3h · 독박 업무 (+20%)'
+        a: '하고 싶은 일에 10년 올인\n50% 확률로 성공 시 현재 급여 3배 · 실패 시 인상 없음',
+        b: '매일 야근 4시간 · 업무 독박\n현재 급여 +25% 인상',
+        shortA: '10년 올인 (50% 3배 / 실패 동결)',
+        shortB: '야근 4h · 업무 독박 (+25%)'
       },
       {
         axis: 'risk',
         code: '1-3',
         prompt: '갑자기 큰 돈의 기회가 온다면?',
-        a: '앞으로 30년간 매일 랜덤 지급\n(-20만~+50만 원 사이)',
-        b: '당장 3억 받기\n단, 5년간 입출금 불가',
+        a: '30년간 매일 랜덤 지급\n(-20만~+50만 원 사이)',
+        b: '당장 3억 받기\n단, 5년간 입출금 불가 (이자 없음)',
         shortA: '30년간 매일 -20~+50만 랜덤',
-        shortB: '당장 3억 (5년간 묶임)'
+        shortB: '당장 3억 (5년 묶임·무이자)'
       },
       // 2. 넓음 vs 깊음
       {
@@ -1249,7 +1251,7 @@
         code: '2-1',
         prompt: '내 주변 인간관계가 이렇게만 남는다면?',
         a: '모두와 우호적이지만 사적인 친구 불가\n(대외적 관계만 가능)',
-        b: '영혼까지 통하는 한 명의 내 편\n나머지는 불편하고 껄끄러운 관계',
+        b: '영혼까지 통하는 내 편 1명\n나머지는 불편하고 껄끄러운 관계',
         shortA: '우호적 · 대외적 관계만',
         shortB: '영혼 단짝 1명 · 나머지 껄끄러움'
       },
@@ -1257,10 +1259,10 @@
         axis: 'rel',
         code: '2-2',
         prompt: '평생 곁에 둘 친구를 한 유형만 고른다면?',
-        a: '각 분야 톱스타급 친구 10명 (모두의 부러움)\n단, 바빠서 만나기 어렵고 허울뿐인 관계',
-        b: '모든 게 반대인 단 1명의 친구\n(만날 때마다 100% 싸우지만 평생 내 곁에 남음)',
-        shortA: '분야별 탑 친구 10명 (허울뿐)',
-        shortB: '전부 반대 단 1명 (평생)'
+        a: '각 분야 톱스타급 친구 10명\n단, 내가 부르면 안 오고 그들이 부를 때만 만나는 관계',
+        b: '성격·취향·입맛 모두 반대인 친구 1명\n(만날 때마다 100% 싸우지만 평생 내 곁에 남음)',
+        shortA: '분야별 탑 10명 (부를 때만 만남)',
+        shortB: '성격·취향·입맛 반대 1명 (평생)'
       },
       {
         axis: 'rel',
@@ -1294,7 +1296,7 @@
         axis: 'time',
         code: '3-3',
         prompt: '해외 라이프 혜택, 하나만 고른다면?',
-        a: '30년간 매년 1번 해외여행\n항공권·숙박비 공짜 (최대 5일)',
+        a: '30년간 매년 1번 해외여행 항공권·숙박비 공짜\n(최대 5일)',
         b: '20년 뒤 원하는 나라 영주권\n+ 18평 임대주택 무상 제공',
         shortA: '30년간 매년 해외여행 공짜(5일)',
         shortB: '20년 뒤 영주권 + 18평 임대주택'
@@ -1313,19 +1315,19 @@
         axis: 'indep',
         code: '4-2',
         prompt: '직장 안에서의 내 위치를 고른다면?',
-        a: '성과와 동료 관계 모두 좋지만\n인정받지 못해 진급 누락당하는 만년 과장',
-        b: '남 의견만 따라가는 허수아비 부장\n직장 내 투명인간 취급',
+        a: '성과와 동료 관계 모두 좋지만\n진급 누락당하는 만년 과장',
+        b: '남 의견만 따라가는 허수아비 부장\n(그래도 인사고과·승진 결정권은 쥔 관리자)',
         shortA: '성과·관계 좋지만 만년 과장',
-        shortB: '허수아비 부장 · 투명인간 취급'
+        shortB: '허수아비 부장 · 인사고과 결정권'
       },
       {
         axis: 'indep',
         code: '4-3',
         prompt: '중요한 결정에서 내 의견이 소수라면?',
         a: '다수의 반대를 꺾고 밀어붙여 큰 성과\n(단, 직장 내 시기·질투와 은근한 따돌림)',
-        b: '무난하고 잔잔한 성과 (욕먹을 일 없음)\n(단, 연봉 인상 2% · 구조조정 1순위 후보)',
+        b: '무난하고 잔잔한 성과\n(단, 연봉 인상 2% · 언제든 오지 발령 가능)',
         shortA: '반대 뚫고 성과 · 시기·따돌림',
-        shortB: '무난한 성과 · 연봉 2%·해고 위험'
+        shortB: '무난한 성과 · 인상 2%·오지 발령'
       },
       // 5. 감정 vs 이성
       {
@@ -1829,16 +1831,15 @@
 
       drawPixelCharacter(document.getElementById('resultSprite'), key);
 
-      // Hero representative keyword hashtags (#키워드 3개)
+      // Hero representative keyword hashtags (#키워드 3개, 도형 없이 깔끔한 텍스트)
       const pills = document.getElementById('traitPills');
       pills.innerHTML = '';
       const tagRow = document.createElement('div');
       tagRow.className = 'trait-row';
-      tagRow.style.gap = '7px';
+      tagRow.style.gap = '10px';
       (arch.tags || []).forEach(t => {
         const span = document.createElement('span');
-        span.className = 'trait-pill';
-        span.style.cssText = 'background:#FFFFFF; border:2px solid #3B2E46; border-radius:999px; color:#C04868; font-family:Pretendard,-apple-system,sans-serif; font-size:12.5px; font-weight:700; padding:4px 11px;';
+        span.style.cssText = 'color:#C04868; font-family:Pretendard,-apple-system,sans-serif; font-size:13px; font-weight:700; letter-spacing:-0.2px;';
         span.textContent = `#${t}`;
         tagRow.appendChild(span);
       });
@@ -1909,13 +1910,8 @@
           bar.appendChild(fillB);
         }
 
-        const comment = document.createElement('p');
-        comment.className = 'stat-comment';
-        comment.textContent = AXIS_COMMENTS[ax.id][cKey];
-
         row.appendChild(labels);
         row.appendChild(bar);
-        row.appendChild(comment);
         statsBox.appendChild(row);
       });
 
@@ -2166,7 +2162,7 @@ ${statLines}
 
     document.getElementById('dexBackBtn').addEventListener('click', () => {
       playBeep(420, 0.05, 'square');
-      showScreen('screenIntro');
+      showScreen(lastResultData ? 'screenResult' : 'screenIntro');
     });
 
     function generateResultCardPng(data) {
