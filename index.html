@@ -1001,12 +1001,12 @@
             <button type="button" id="bestCardBtn" style="display:flex; flex-direction:column; align-items:center; text-align:center; background:#F0FFF8; border:2px solid #3B2E46; box-shadow:3px 3px 0 #3B2E46; padding:12px 8px; cursor:pointer; font-family:Galmuri11,Pretendard,sans-serif; color:#3B2E46; width:100%;">
               <div style="font-size:11px; font-weight:700; color:#2E7D5B; margin-bottom:8px;">💖 잘 맞는 유형</div>
               <canvas id="bestSprite" width="84" height="84" style="image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFFFF; border:2px solid #3B2E46; margin-bottom:8px;"></canvas>
-              <div id="bestName" style="font-family:Pretendard,-apple-system,sans-serif; font-size:13.5px; font-weight:800; line-height:1.35; word-break:keep-all;"></div>
+              <div id="bestName" style="font-family:Galmuri11,Pretendard,sans-serif; font-size:12.5px; font-weight:700; line-height:1.35; word-break:keep-all;"></div>
             </button>
             <button type="button" id="worstCardBtn" style="display:flex; flex-direction:column; align-items:center; text-align:center; background:#FFF2F5; border:2px solid #3B2E46; box-shadow:3px 3px 0 #3B2E46; padding:12px 8px; cursor:pointer; font-family:Galmuri11,Pretendard,sans-serif; color:#3B2E46; width:100%;">
               <div style="font-size:11px; font-weight:700; color:#C04868; margin-bottom:8px;">⚡ 안 맞는 유형</div>
               <canvas id="worstSprite" width="84" height="84" style="image-rendering:pixelated; image-rendering:crisp-edges; background:#FFFFFF; border:2px solid #3B2E46; margin-bottom:8px;"></canvas>
-              <div id="worstName" style="font-family:Pretendard,-apple-system,sans-serif; font-size:13.5px; font-weight:800; line-height:1.35; word-break:keep-all;"></div>
+              <div id="worstName" style="font-family:Galmuri11,Pretendard,sans-serif; font-size:12.5px; font-weight:700; line-height:1.35; word-break:keep-all;"></div>
             </button>
           </div>
         </div>
@@ -1017,7 +1017,7 @@
         </div>
         <div class="copy-feedback" id="copyFeedback" style="line-height:1.65; color:#524461; word-break:keep-all; white-space:pre-line;"></div>
 
-        <button type="button" class="all-answers-toggle" id="rankFromResultBtn" style="margin-top:10px; background:linear-gradient(180deg, #FFE8F0 0%, #FFC9DC 100%); border:2px solid #3B2E46; border-radius:10px; box-shadow:inset 0 3px 0 rgba(255,255,255,0.82), inset 0 -3px 0 rgba(192,72,104,0.32); color:#3B2E46; font-weight:700; padding:13px 12px;">🏆 실시간 유형 순위 보기</button>
+        <button type="button" class="all-answers-toggle" id="rankFromResultBtn" style="margin-top:10px; background:linear-gradient(180deg, #FFE8F0 0%, #FFC9DC 100%); border:2px solid #3B2E46; border-radius:10px; box-shadow:inset 0 3px 0 rgba(255,255,255,0.82), inset 0 -3px 0 rgba(192,72,104,0.32); color:#3B2E46; font-size:14px; font-weight:700; height:50px; padding:0 12px; display:flex; align-items:center; justify-content:center;">🏆 실시간 유형 순위 보기</button>
         <button type="button" class="all-answers-toggle" id="dexFromResultBtn" style="margin-top:8px;">📖 다른 16가지 캐릭터 도감 보기</button>
       </section>
 
@@ -1233,9 +1233,9 @@
         axis: 'risk',
         code: '1-1',
         prompt: '평생의 일과 돈, 하나만 고른다면?',
-        a: '최대 3번 대박 도전 (확률 25%)\n성공 시 월 1억 · 실패 시 빚 2억 누적 (최대 6억)',
+        a: '최대 3번 대박 도전 (확률 25%)\n성공 시 월 1억 · 실패 시 빚 3억 누적 (최대 9억)',
         b: '최저시급이지만 정년까지 안 잘리는 직장\n(칼퇴 · 연 2회 상여금 100%)',
-        shortA: '3회 도전 (확률 25% · 실패마다 빚 2억)',
+        shortA: '3회 도전 (확률 25% · 실패마다 빚 3억)',
         shortB: '최저시급 · 정년 · 칼퇴 · 연 2회 상여'
       },
       {
@@ -1243,7 +1243,7 @@
         code: '1-2',
         prompt: '내 커리어의 방향을 정해야 한다면?',
         a: '하고 싶은 일 선택 (10년간 현재 급여의 70%)\n50% 확률로 성공 시 현재 급여의 3배 · 실패 시 유지',
-        b: '매일 야근 3시간 · 업무 독박\n현재 급여 +25% 인상',
+        b: '적당히 무난한 일이지만, 매일 야근 3시간에 업무 독박\n현재 급여 +25% 인상',
         shortA: '하고 싶은 일 (70%→50% 3배/유지)',
         shortB: '야근 3h · 업무 독박 (+25%)'
       },
@@ -1298,9 +1298,9 @@
         axis: 'time',
         code: '3-2',
         prompt: '내 근무 패턴을 하나만 고른다면?',
-        a: '15년간 주 4일제 근무\n이후 정년까지 주 6일제 근무',
+        a: '15년간 주 4일제 근무\n이후 정년까지 주 5.5일제 근무',
         b: '10년간 주 6일제 근무\n이후 정년까지 주 4.5일제 근무',
-        shortA: '15년 주 4일 → 정년 주 6일',
+        shortA: '15년 주 4일 → 정년 주 5.5일',
         shortB: '10년 주 6일 → 정년 주 4.5일'
       },
       {
@@ -1327,18 +1327,18 @@
         code: '4-2',
         prompt: '직장 안에서의 내 위치를 고른다면?',
         a: '성과와 동료 관계 모두 좋지만 진급 누락당하는 만년 과장',
-        b: '주관 없는 허수아비 부장\n(정년 보장 · 직장 내 투명인간 취급)',
+        b: '주관 없는 허수아비 부장\n(정년 보장은 되지만 직장 내 투명인간 취급)',
         shortA: '성과·관계 좋지만 만년 과장',
         shortB: '허수아비 부장 · 정년 보장 · 투명인간'
       },
       {
         axis: 'indep',
         code: '4-3',
-        prompt: '중요한 결정에서 내 의견이 소수라면?',
-        a: '다수의 반대를 꺾고 밀어붙여 큰 성과\n(단, 직장 내 시기·질투와 은근한 따돌림)',
-        b: '사람들에게 묻어가는 무난하고 잔잔한 성과\n(연봉 인상 2% · 오지 발령 순위권 대상자)',
-        shortA: '반대 뚫고 성과 · 시기·따돌림',
-        shortB: '묻어가는 성과 · 인상 2%·오지 순위권'
+        prompt: '중요한 결정에서 내 의견이 소수일 때,\n그 결과까지 고른다면?',
+        a: '다수의 반대를 꺾고 밀어붙여 큰 성과\n(단, 독단적인 태도로 평판이 나빠져 다면평가 하위권)',
+        b: '사람들에게 묻어가는 무난하고 잔잔한 성과\n(연봉 인상 2%)',
+        shortA: '큰 성과 · 다면평가 하위권',
+        shortB: '묻어가는 성과 · 연봉 인상 2%'
       },
       // 5. 감정 vs 이성
       {
@@ -1346,7 +1346,7 @@
         code: '5-1',
         prompt: '내가 참여한 중요한 프로젝트라면?',
         a: '과정은 행복했지만 실적 0 · 성과급도 0원',
-        b: '지옥 같은 과정 끝 대성공 · 내 공은 30%만 인정\n(70%는 일머리 없는 아부쟁이 동료가 독식)',
+        b: '프로젝트 대성공, 하지만 내 공은 30%만 인정\n나머지 70%는 일머리 없는 아부쟁이 동료가 독식',
         shortA: '행복한 과정 · 실적·성과급 0',
         shortB: '대성공 · 아부쟁이가 70% 독식'
       },
@@ -1363,8 +1363,8 @@
         axis: 'logic',
         code: '5-3',
         prompt: '정말 힘든 날 나에게 필요한 친구는?',
-        a: '공감 + 기발한 대안 제시\n(실효성 20% 아니면 100% 모 아니면 도)',
-        b: '내 잘못을 먼저 질타 + 안정적 해결책\n(실효성 80% 보장)',
+        a: '공감 후 기발한 대안 제시\n(실효성 20% 아니면 100% 모 아니면 도)',
+        b: '내 잘못을 먼저 질타 후 안정적 해결책\n(실효성 80% 보장)',
         shortA: '공감 + 기발한 대안 (20% or 100%)',
         shortB: '잘못 질타 + 안정적 해결 (80% 보장)'
       }
