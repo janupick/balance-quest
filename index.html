@@ -2454,12 +2454,12 @@ ${statLines}
       const ansParam = (params.get('a') || '').toUpperCase();
       const keyParam = (params.get('r') || '').toUpperCase();
       if (/^[AB]{15}$/.test(ansParam)) {
-        answers = ansParam.split('');
+        ansParam.split('').forEach((ch, i) => { answers[i] = ch; });
         showResult(false);
       } else if (/^[AB]{5}$/.test(keyParam)) {
         const axisMap = {};
         AXES.forEach((ax, i) => { axisMap[ax.id] = keyParam[i]; });
-        answers = QUESTIONS.map(q => axisMap[q.axis] || 'A');
+        QUESTIONS.forEach((q, i) => { answers[i] = axisMap[q.axis] || 'A'; });
         showResult(false);
       }
     })();
