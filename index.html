@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>성향 밸런스 퀘스트</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://janupick.github.io/balance-quest/">
+  <meta property="og:title" content="성향 밸런스 퀘스트">
+  <meta property="og:description" content="나는 어떤 캐릭터 유형일까?">
+  <meta property="og:image" content="https://janupick.github.io/balance-quest/og-image.png">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="600">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="성향 밸런스 퀘스트">
+  <meta name="twitter:description" content="나는 어떤 캐릭터 유형일까?">
+  <meta name="twitter:image" content="https://janupick.github.io/balance-quest/og-image.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <style>
@@ -909,9 +920,9 @@
           </div>
           <h1 class="intro-title">성향 밸런스 퀘스트</h1>
           <p class="intro-sub">
-            15개의 A/B 선택으로<br>
+            A/B 선택으로<br>
             <strong>5가지 성향 비중</strong>과<br>
-            <strong>16가지 도트 캐릭터</strong> 타입을 찾아보세요!
+            <strong>16가지 캐릭터</strong> 타입을 찾아보세요!
           </p>
           <div class="axis-chips">
             <span class="axis-chip a1">🎲 도전 vs 안정</span>
@@ -2568,8 +2579,8 @@ ${statLines}
       const info = getSharePayload();
       if (navigator.share) {
         try {
-          const shareData = { title: info.title, text: info.text };
-          if (info.url) shareData.url = info.url;
+          // Send URL only so KakaoTalk/iMessage renders 1 single preview card linking straight to the result screen
+          const shareData = info.url ? { url: info.url } : { title: info.title, text: info.text };
           await navigator.share(shareData);
           fb.textContent = '';
           return;
@@ -2578,10 +2589,10 @@ ${statLines}
         }
       }
 
-      const fallbackText = info.url ? `${info.text}\n${info.url}` : info.text;
+      const fallbackText = info.url || info.text;
       const copied = await copyTextFallback(fallbackText);
       fb.textContent = copied
-        ? '이 브라우저는 공유 창이 지원되지 않아 결과 문구·링크를 복사했어요!'
+        ? '결과 링크를 복사했어요! 카톡에 붙여 넣으면 미리보기 카드 1개로 보내져요.'
         : `공유 창을 열 수 없어요. 주소창 링크를 직접 복사해 주세요.`;
     });
 
