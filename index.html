@@ -552,7 +552,7 @@
       font-family: 'Galmuri11', 'Pretendard', sans-serif;
       font-size: 13px;
       font-weight: 400;
-      margin: 14px 0 16px;
+      margin: 8px 0 14px;
       color: var(--ink);
     }
 
@@ -969,7 +969,7 @@
 
       <!-- Loading Screen -->
       <section class="screen" id="screenLoading">
-        <div class="loading-box" style="padding: 36px 12px;">
+        <div class="loading-box" style="min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 12px;">
           <canvas id="loadingSprite" class="sprite-canvas" width="48" height="48" style="display:block; margin:0 auto; width:48px; height:48px;"></canvas>
           <h2 class="loading-title" id="loadingTitle">조합 중...</h2>
           <div class="loading-bar">
@@ -1779,7 +1779,11 @@
       renderDots();
     }
 
+    let isChoosing = false;
+
     function choose(opt) {
+      if (isChoosing) return;
+      isChoosing = true;
       playBeep(opt === 'A' ? 580 : 490, 0.06, 'square');
       answers[currentIdx] = opt;
       const btnA = document.getElementById('btnA');
@@ -1794,7 +1798,8 @@
         } else {
           startCalculation();
         }
-      }, 170);
+        isChoosing = false;
+      }, 75);
     }
 
     function drawLoadingBeaker(canvas, t) {
