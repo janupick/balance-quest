@@ -606,15 +606,21 @@
     }
 
     .result-type {
-      font-size: 24px;
+      font-size: clamp(16px, 4.6vw, 22px);
+      letter-spacing: -0.4px;
+      word-spacing: -0.5px;
       margin: 0 0 6px;
       line-height: 1.3;
+      white-space: nowrap;
       word-break: keep-all;
     }
 
     .result-catch {
-      font-size: 14px;
+      font-size: clamp(11px, 3.1vw, 13.5px);
       line-height: 1.5;
+      letter-spacing: -0.5px;
+      word-spacing: -0.5px;
+      white-space: nowrap;
       color: var(--ink-soft);
       margin: 2px auto 8px;
       max-width: 290px;
@@ -985,9 +991,9 @@
           <div class="result-stage">
             <canvas id="resultSprite" class="sprite-canvas" width="144" height="144"></canvas>
           </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:6px; margin-bottom:8px;">
             <h2 class="result-type" id="resultTitle" style="margin:0;">불꽃의 단독 탐험가</h2>
-            <span id="subTypeBadge" style="display:inline-block; font-family:Galmuri11,Pretendard,sans-serif; font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:999px; border:1.5px solid #3B2E46; box-shadow:inset 0 2px 0 rgba(255,255,255,0.72), inset 0 -2px 0 rgba(59,46,70,0.22); color:#3B2E46; vertical-align:middle;"></span>
+            <span id="subTypeBadge" style="display:inline-block; flex-shrink:0; white-space:nowrap; font-family:Galmuri11,Pretendard,sans-serif; font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; border:1.5px solid #3B2E46; box-shadow:inset 0 2px 0 rgba(255,255,255,0.72), inset 0 -2px 0 rgba(59,46,70,0.22); color:#3B2E46; vertical-align:middle;"></span>
           </div>
           <p class="result-catch" id="resultCatch"></p>
           <div class="trait-pills" id="traitPills"></div>
@@ -1031,7 +1037,6 @@
         <div class="copy-feedback" id="copyFeedback" style="line-height:1.65; color:#524461; word-break:keep-all; white-space:pre-line;"></div>
 
         <button type="button" class="all-answers-toggle" id="rankFromResultBtn" style="margin-top:10px; background:linear-gradient(180deg, #FFE8F0 0%, #FFC9DC 100%); border:2px solid #3B2E46; border-radius:10px; box-shadow:inset 0 3px 0 rgba(255,255,255,0.82), inset 0 -3px 0 rgba(192,72,104,0.32); color:#3B2E46; font-size:14px; font-weight:700; height:50px; padding:0 12px; display:flex; align-items:center; justify-content:center;">🏆 실시간 유형 순위 보기</button>
-        <button type="button" class="all-answers-toggle" id="dexFromResultBtn" style="margin-top:8px;">📖 다른 16가지 캐릭터 도감 보기</button>
       </section>
 
       <!-- Live Ranking Screen (1~16) -->
@@ -2328,7 +2333,7 @@ ${statLines}
       showScreen(lastResultData ? 'screenResult' : 'screenIntro');
     });
 
-    document.getElementById('dexFromResultBtn').addEventListener('click', () => {
+    document.getElementById('dexFromResultBtn')?.addEventListener('click', () => {
       playBeep(560, 0.06, 'square');
       renderDex();
       showScreen('screenDex');
