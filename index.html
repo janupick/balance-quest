@@ -538,16 +538,19 @@
     }
 
     .loading-title {
-      font-size: 19px;
-      margin: 14px 0 8px;
+      font-family: 'Galmuri11', 'Pretendard', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      margin: 14px 0 16px;
+      color: var(--ink);
     }
 
     .loading-bar {
       width: 100%;
-      max-width: 280px;
-      height: 20px;
-      margin: 12px auto 0;
-      border: 3px solid var(--border);
+      max-width: 210px;
+      height: 14px;
+      margin: 0 auto;
+      border: 2px solid var(--border);
       background: #F4ECE1;
       padding: 2px;
     }
@@ -556,7 +559,7 @@
       height: 100%;
       width: 0%;
       background: var(--lav);
-      transition: width 0.2s linear;
+      transition: width 2.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     }
 
     /* Result Screen */
@@ -955,10 +958,9 @@
 
       <!-- Loading Screen -->
       <section class="screen" id="screenLoading">
-        <div class="loading-box">
-          <canvas id="loadingSprite" class="sprite-canvas" width="96" height="96"></canvas>
-          <h2 class="loading-title" id="loadingTitle">5가지 성향 비중 계산 중...</h2>
-          <p class="intro-sub" id="loadingSub" style="margin-bottom:8px;">16가지 캐릭터와 서브 타입을 분석하고 있어요</p>
+        <div class="loading-box" style="padding: 36px 12px;">
+          <canvas id="loadingSprite" class="sprite-canvas" width="48" height="48" style="display:block; margin:0 auto; width:48px; height:48px;"></canvas>
+          <h2 class="loading-title" id="loadingTitle">조합 중...</h2>
           <div class="loading-bar">
             <div class="loading-fill" id="loadingFill"></div>
           </div>
@@ -1784,43 +1786,169 @@
       }, 170);
     }
 
+    function drawLoadingBeaker(canvas, t) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.imageSmoothingEnabled = false;
+
+      // Pixel grid 24x24 scaled 2x onto 48x48
+      const px = 2;
+      const fillRect = (x, y, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x) * px, Math.round(y) * px, Math.round(w) * px, Math.round(h) * px);
+      };
+
+      // Phase color interpolation (pastel lavender -> mint -> pink)
+      const colors = [
+        { body: '#C7B8FF', hi: '#E6DEFF', deep: '#9E8AF2' },
+        { body: '#9FE6CC', hi: '#D4F8EA', deep: '#6CCB9E' },
+        { body: '#FFB8CE', hi: '#FFE0EA', deep: '#F286A7' }
+      ];
+      const ci = Math.min(2, Math.floor(t * 3));
+      const col = colors[ci];
+
+      // Subtle tilt wobble like swirling a potion
+      const angle = Math.sin(t * Math.PI * 5) * 0.14 * (1 - t * 0.35);
+      ctx.save();
+      ctx.translate(W / 2, H * 0.56);
+      ctx.rotate(angle);
+      ctx.translate(-W / 2, -H * 0.56);
+
+      const outline = '#3B2E46';
+      const glass = '#FFFDF8';
+
+      // Flask neck
+      fillRect(9, 5, 6, 1, outline);
+      fillRect(9, 6, 1, 5, outline);
+      fillRect(14, 6, 1, 5, outline);
+      fillRect(10, 6, 4, 5, glass);
+      // Flask rim lips
+      fillRect(8, 5, 1, 1, outline);
+      fillRect(15, 5, 1, 1, outline);
+
+      // Conical flask body (y=11..20)
+      fillRect(8, 11, 2, 1, outline);
+      fillRect(14, 11, 2, 1, outline);
+      fillRect(10, 11, 4, 1, glass);
+      fillRect(7, 12, 1, 2, outline);
+      fillRect(16, 12, 1, 2, outline);
+      fillRect(8, 12, 8, 2, glass);
+      fillRect(6, 14, 1, 3, outline);
+      fillRect(17, 14, 1, 3, outline);
+      fillRect(7, 14, 10, 3, glass);
+      fillRect(5, 17, 1, 3, outline);
+      fillRect(18, 17, 1, 3, outline);
+      fillRect(6, 17, 12, 3, glass);
+      fillRect(6, 20, 12, 1, outline);
+
+      // Rising liquid level (bottom rows -> higher rows)
+      const level = Math.min(7, Math.floor(2 + t * 5.2));
+      const rows = [
+        { y: 19, x: 6, w: 12 },
+        { y: 18, x: 6, w: 12 },
+        { y: 17, x: 6, w: 12 },
+        { y: 16, x: 7, w: 10 },
+        { y: 15, x: 7, w: 10 },
+        { y: 14, x: 7, w: 10 },
+        { y: 13, x: 8, w: 8 }
+      ];
+      for (let i = 0; i < level; i++) {
+        const r = rows[i];
+        const wave = (i === level - 1) ? col.hi : (i < 2 ? col.deep : col.body);
+        fillRect(r.x, r.y, r.w, 1, wave);
+        // Subtle inner wave crest on top row
+        if (i === level - 1) {
+          const bump = Math.round(Math.sin(t * 18) * 1.5);
+          fillRect(Math.max(r.x, Math.min(r.x + r.w - 2, r.x + 3 + bump)), r.y, 2, 1, '#FFFFFF');
+        }
+      }
+
+      // Glass highlight stripe
+      fillRect(8, 13, 1, 2, '#FFFFFF');
+      fillRect(7, 16, 1, 2, '#FFFFFF');
+
+      // Animated rising bubbles inside & popping above neck
+      const frame = Math.floor(t * 18);
+      const bubbles = [
+        { x: 10, base: 18, speed: 1, phase: 0, c: col.hi },
+        { x: 13, base: 18, speed: 1.2, phase: 2, c: '#FFFFFF' },
+        { x: 11, base: 17, speed: 1.4, phase: 4, c: col.body },
+        { x: 12, base: 10, speed: 1.3, phase: 1, c: col.hi },
+        { x: 9, base: 9, speed: 1.1, phase: 3, c: '#FFFFFF' }
+      ];
+      bubbles.forEach((b, i) => {
+        const rise = ((frame * b.speed + b.phase * 2.1) % 9);
+        const by = b.base - rise;
+        const bx = b.x + Math.round(Math.sin((frame + i * 3) * 0.6));
+        if (by >= 1 && by <= 19) {
+          fillRect(bx, by, 1, 1, b.c);
+          if (by < 5 && (frame + i) % 2 === 0) {
+            fillRect(bx, by, 1, 1, col.body);
+          }
+        }
+      });
+
+      // Tiny pixel sparkles near the end
+      if (t > 0.35 && frame % 4 < 2) {
+        fillRect(4, 7, 1, 1, '#FFB830');
+        fillRect(19, 8, 1, 1, '#FF8FB1');
+      }
+      if (t > 0.65 && frame % 4 >= 2) {
+        fillRect(5, 4, 1, 1, '#84DCC6');
+        fillRect(18, 4, 1, 1, '#C7B8FF');
+      }
+
+      ctx.restore();
+    }
+
     function startCalculation() {
       showScreen('screenLoading');
       const fill = document.getElementById('loadingFill');
       const titleEl = document.getElementById('loadingTitle');
       const subEl = document.getElementById('loadingSub');
+      fill.style.transition = 'none';
       fill.style.width = '0%';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fill.style.transition = 'width 2.9s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+          fill.style.width = '100%';
+        });
+      });
       const loadCanvas = document.getElementById('loadingSprite');
-      const frames = ['AAAAA', 'ABABA', 'BABAB', 'AAABB', 'BBABA', 'BBBBB'];
       const steps = [
-        { pct: 18, t: '5가지 성향 비중 계산 중...', s: '15개 선택을 하나씩 분석하고 있어요' },
-        { pct: 38, t: '핵심 기질 조합 중...', s: '도전·관계·시간·독립·판단 축 정리 중' },
-        { pct: 58, t: '도트 캐릭터 매칭 중...', s: '16가지 유형 중 딱 맞는 캐릭터를 찾는 중' },
-        { pct: 76, t: '서브 타입 판별 중...', s: '독립형 vs 조화형 결을 확인하고 있어요' },
-        { pct: 92, t: '상성 유형 연결 중...', s: '잘 맞는 유형 · 안 맞는 유형 계산 중' },
-        { pct: 100, t: '결과 카드 완성!', s: '곧 결과를 보여 드릴게요 ✨' }
+        { t: '조합 중...' },
+        { t: '분석 중...' },
+        { t: '완성!' }
       ];
-      let step = 0;
-      drawPixelCharacter(loadCanvas, frames[0]);
+      let lastStep = -1;
+      const totalMs = 3000;
+      const startTime = performance.now();
+      drawLoadingBeaker(loadCanvas, 0);
       if (titleEl) titleEl.textContent = steps[0].t;
-      if (subEl) subEl.textContent = steps[0].s;
 
-      const timer = setInterval(() => {
-        const info = steps[Math.min(step, steps.length - 1)];
-        fill.style.width = `${info.pct}%`;
-        if (titleEl) titleEl.textContent = info.t;
-        if (subEl) subEl.textContent = info.s;
-        drawPixelCharacter(loadCanvas, frames[step % frames.length]);
-        playBeep(400 + step * 60, 0.04, 'square');
-        step++;
-        if (step >= steps.length) {
-          clearInterval(timer);
-          setTimeout(() => {
-            showResult(true);
-            playFanfare();
-          }, 300);
+      const tick = (now) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / totalMs);
+        drawLoadingBeaker(loadCanvas, t);
+
+        const stepIdx = Math.min(steps.length - 1, Math.floor(t * steps.length));
+        if (stepIdx !== lastStep) {
+          lastStep = stepIdx;
+          if (titleEl) titleEl.textContent = steps[stepIdx].t;
+          playBeep(420 + stepIdx * 110, 0.04, 'square');
         }
-      }, 450);
+
+        if (elapsed < totalMs) {
+          requestAnimationFrame(tick);
+        } else {
+          showResult(true);
+          playFanfare();
+        }
+      };
+      requestAnimationFrame(tick);
     }
 
     function showResult(fromRealTest = false) {
@@ -2353,6 +2481,26 @@ ${statLines}
 
     function getSharePayload() {
       const name = `${lastResultData.arch.name} (${lastResultData.subInfo.label})`;
+      const shortName = lastResultData.arch.name.trim().split(/\s+/).pop();
+      const shortEmojiMap = {
+        '모험가': '🧭',
+        '승부사': '⚡',
+        '여행자': '✨',
+        '전략가': '♟️',
+        '마법사': '🔮',
+        '검객': '⚔️',
+        '수호자': '🛡️',
+        '연금술사': '⚗️',
+        '길고양이': '🐈',
+        '중재자': '⚖️',
+        '치유사': '🌿',
+        '관리자': '🕰️',
+        '철학가': '💭',
+        '감정사': '🔍',
+        '정원사': '🌷',
+        '현자': '📜'
+      };
+      const shortLabel = shortEmojiMap[shortName] ? `${shortEmojiMap[shortName]}${shortName}` : shortName;
       const baseUrl = location.href.startsWith('http')
         ? location.href.split('?')[0].split('#')[0]
         : '';
@@ -2367,7 +2515,7 @@ ${statLines}
           shareUrl = `${baseUrl}?r=${lastResultData.key}`;
         }
       }
-      const text = `성향 밸런스 퀘스트 결과, 나는 ‘OOO’ 나왔어!\n너도 테스트해 보고 서로 비교해 보자 😊`;
+      const text = `성향 밸런스 퀘스트 결과, 나는 ‘${shortLabel}’ 나왔어!\n너도 테스트해 보고 유형 확인해 보자 👀✨`;
       return {
         title: '성향 밸런스 퀘스트',
         text,
