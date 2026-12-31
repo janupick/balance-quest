@@ -957,8 +957,8 @@
       <section class="screen" id="screenLoading">
         <div class="loading-box">
           <canvas id="loadingSprite" class="sprite-canvas" width="96" height="96"></canvas>
-          <h2 class="loading-title">5가지 성향 비중 계산 중...</h2>
-          <p class="intro-sub" style="margin-bottom:8px;">16가지 캐릭터와 서브 타입을 계산하고 있어요</p>
+          <h2 class="loading-title" id="loadingTitle">5가지 성향 비중 계산 중...</h2>
+          <p class="intro-sub" id="loadingSub" style="margin-bottom:8px;">16가지 캐릭터와 서브 타입을 분석하고 있어요</p>
           <div class="loading-bar">
             <div class="loading-fill" id="loadingFill"></div>
           </div>
@@ -1787,25 +1787,40 @@
     function startCalculation() {
       showScreen('screenLoading');
       const fill = document.getElementById('loadingFill');
+      const titleEl = document.getElementById('loadingTitle');
+      const subEl = document.getElementById('loadingSub');
       fill.style.width = '0%';
       const loadCanvas = document.getElementById('loadingSprite');
-      const frames = ['AAAAA', 'ABABA', 'BABAB', 'BBBBB'];
+      const frames = ['AAAAA', 'ABABA', 'BABAB', 'AAABB', 'BBABA', 'BBBBB'];
+      const steps = [
+        { pct: 18, t: '5가지 성향 비중 계산 중...', s: '15개 선택을 하나씩 분석하고 있어요' },
+        { pct: 38, t: '핵심 기질 조합 중...', s: '도전·관계·시간·독립·판단 축 정리 중' },
+        { pct: 58, t: '도트 캐릭터 매칭 중...', s: '16가지 유형 중 딱 맞는 캐릭터를 찾는 중' },
+        { pct: 76, t: '서브 타입 판별 중...', s: '독립형 vs 조화형 결을 확인하고 있어요' },
+        { pct: 92, t: '상성 유형 연결 중...', s: '잘 맞는 유형 · 안 맞는 유형 계산 중' },
+        { pct: 100, t: '결과 카드 완성!', s: '곧 결과를 보여 드릴게요 ✨' }
+      ];
       let step = 0;
       drawPixelCharacter(loadCanvas, frames[0]);
+      if (titleEl) titleEl.textContent = steps[0].t;
+      if (subEl) subEl.textContent = steps[0].s;
 
       const timer = setInterval(() => {
-        step++;
-        fill.style.width = `${Math.min(100, step * 25)}%`;
+        const info = steps[Math.min(step, steps.length - 1)];
+        fill.style.width = `${info.pct}%`;
+        if (titleEl) titleEl.textContent = info.t;
+        if (subEl) subEl.textContent = info.s;
         drawPixelCharacter(loadCanvas, frames[step % frames.length]);
-        playBeep(400 + step * 70, 0.04, 'square');
-        if (step >= 4) {
+        playBeep(400 + step * 60, 0.04, 'square');
+        step++;
+        if (step >= steps.length) {
           clearInterval(timer);
           setTimeout(() => {
             showResult(true);
             playFanfare();
-          }, 180);
+          }, 300);
         }
-      }, 180);
+      }, 450);
     }
 
     function showResult(fromRealTest = false) {
@@ -2017,13 +2032,14 @@ ${statLines}
       document.getElementById('copyFeedback').textContent = '';
 
       showScreen('screenResult');
+      const allAnswered = Array.isArray(answers) && answers.length === QUESTIONS.length && answers.every(v => v === 'A' || v === 'B');
       syncLiveStats({
         mainKey,
         subKey,
         fullKey: key,
         typeName: arch.name,
         subLabel: subInfo.label
-      }, fromRealTest === true);
+      }, fromRealTest === true && allAnswered);
     }
 
     // Bind events
@@ -2060,6 +2076,9 @@ ${statLines}
     document.getElementById('retryBtn').addEventListener('click', () => {
       currentIdx = 0;
       answers.fill(null);
+      if (location.href.startsWith('http') && typeof history.replaceState === 'function') {
+        history.replaceState(null, '', location.href.split('?')[0].split('#')[0]);
+      }
       playBeep(460, 0.06, 'square');
       showScreen('screenIntro');
     });
@@ -2334,10 +2353,21 @@ ${statLines}
 
     function getSharePayload() {
       const name = `${lastResultData.arch.name} (${lastResultData.subInfo.label})`;
-      const shareUrl = location.href.startsWith('http')
+      const baseUrl = location.href.startsWith('http')
         ? location.href.split('?')[0].split('#')[0]
         : '';
-      const text = `성향 밸런스 퀘스트 결과, 나는 ‘${name}’ 나왔어!\n너도 15문항 해 보고 서로 비교해 보자 😊`;
+      let shareUrl = baseUrl;
+      if (baseUrl) {
+        const ansCode = Array.isArray(answers) && answers.length === QUESTIONS.length && answers.every(v => v === 'A' || v === 'B')
+          ? answers.join('')
+          : '';
+        if (ansCode) {
+          shareUrl = `${baseUrl}?a=${ansCode}`;
+        } else if (lastResultData && /^[AB]{5}$/.test(lastResultData.key)) {
+          shareUrl = `${baseUrl}?r=${lastResultData.key}`;
+        }
+      }
+      const text = `성향 밸런스 퀘스트 결과, 나는 ‘OOO’ 나왔어!\n너도 테스트해 보고 서로 비교해 보자 😊`;
       return {
         title: '성향 밸런스 퀘스트',
         text,
@@ -2417,6 +2447,22 @@ ${statLines}
       introI = (introI + 1) % introSamples.length;
       drawPixelCharacter(introCanvas, introSamples[introI]);
     }, 2200);
+
+    // Restore shared result screen from URL (?a=15-char answers or ?r=5-char key) without counting a new stat entry
+    (function loadSharedResultFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const ansParam = (params.get('a') || '').toUpperCase();
+      const keyParam = (params.get('r') || '').toUpperCase();
+      if (/^[AB]{15}$/.test(ansParam)) {
+        answers = ansParam.split('');
+        showResult(false);
+      } else if (/^[AB]{5}$/.test(keyParam)) {
+        const axisMap = {};
+        AXES.forEach((ax, i) => { axisMap[ax.id] = keyParam[i]; });
+        answers = QUESTIONS.map(q => axisMap[q.axis] || 'A');
+        showResult(false);
+      }
+    })();
   </script>
 </body>
 </html>
